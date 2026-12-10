@@ -137,6 +137,15 @@ class Settings(BaseSettings):
     AGENT_MAX_ITERATIONS: int = Field(default=10)
     AGENT_MAX_RETRIES_PER_STEP: int = Field(default=2)
     AGENT_TIMEOUT: int = Field(default=60)
+    # 主图记忆接入：会话内 ConversationMemory + 跨会话 Redis 长期记忆 + LLM 摘要
+    AGENT_USE_MEMORY: bool = Field(
+        default=True,
+        description="将 src/memory 接入 ReAct 主图（注入长期记忆、落盘会话、按阈值摘要）",
+    )
+    AGENT_MEMORY_SUMMARY_THRESHOLD: int = Field(
+        default=10,
+        description="会话内消息数达到该阈值时触发 LLM 摘要并写入长期记忆",
+    )
 
     # ===== Tool Search 配置 =====
     TOOL_SEARCH_ENABLED: bool = Field(default=True)
@@ -223,6 +232,11 @@ class Settings(BaseSettings):
         description="检索 hook：GraphRAG 2.0 社区层。子图社区→规则摘要→本地向量粗筛；"
         "关闭时图检索退回离散步搜+BM25 回查（与现状一致），开关只影响摘要语义腿",
     )
+    RAG_GRAPH_COMMUNITY_LLM_SUMMARY: bool = Field(
+        default=False,
+        description="社区摘要来源：True 时用 LLM 改写规则摘要为更可读的自然语言（失败降级规则摘要）；"
+        "False 时纯规则拼接（可复现、无 LLM 依赖）",
+    )
     RAG_GRAPH_EDGE_VECTORS: bool = Field(
         default=True,
         description="检索 hook：GraphRAG 2.1 边描述向量层（对标 ragflow relation 向量检索）。"
@@ -232,6 +246,16 @@ class Settings(BaseSettings):
     RAG_HITL_CONFIDENCE_THRESHOLD: float = Field(
         default=0.5,
         description="HITL 触发阈值：LLM 置信度低于此值时自动触发 HITL 弹窗（C 规则，保守默认）",
+    )
+    RAG_SELF_QUERY: bool = Field(
+        default=False,
+        description="Advanced RAG：SelfQuery 元数据自查询——LLM 从自然语言抽 category 等过滤条件，"
+        "失败降级不过滤",
+    )
+    RAG_CONTEXT_COMPRESS: bool = Field(
+        default=False,
+        description="Advanced RAG：后检索上下文压缩——_build_context 前按 query 关键词逐 chunk 压缩句子，"
+        "零延迟；失败降级原文",
     )
 
     # ===== Knowledge Base Ingestion =====
@@ -404,6 +428,8 @@ class RAGConfig:
             "llm_extract": self.settings.RAG_LLM_EXTRACT,
             "distill_expert_graph": self.settings.RAG_DISTILL_EXPERT_GRAPH,
             "graph_traversal_llm": self.settings.RAG_GRAPH_TRAVERSAL_LLM,
+            "self_query": self.settings.RAG_SELF_QUERY,
+            "context_compress": self.settings.RAG_CONTEXT_COMPRESS,
         }
 
     @property

@@ -22,6 +22,7 @@ from .reranker import Reranker, RerankResult, get_reranker
 from .hooks import run_pre_retrieval_hooks
 from .self_rag import SelfRAG, RetrievalDecision, get_self_rag, get_query_rewriter
 from .graph_rag import GraphRAGRetriever
+from .self_query import get_self_query_parser
 
 
 @dataclass
@@ -238,13 +239,15 @@ class RAGPipeline:
             texts_to_embed = []
             for chunk in chunks:
                 # Parent/child retrieval embeds the fine-grained child text.
-                texts_to_embed.append(chunk.retrieval_text or chunk.content)
+                base_text = chunk.retrieval_text or chunk.content
 
-                # 如果启用HyPE，也对假设问题进行向量化
-                if chunk.hypothetical_questions:
-                    # 这里简化处理，将问题拼接到主文本中
-                    # 实际可以分别存储问题向量
-                    pass
+                # Advanced RAG P1-3 HyPE 修通：将假设问题拼到向量化文本中
+                # 让问题语义参与 embedding，使相似查询能命中该 chunk。
+                # 不膨胀索引体积（保持一 chunk 一向量），不破坏现有 insert_chunks 签名。
+                if rag_config.hype.get("enabled") and chunk.hypothetical_questions:
+                    base_text = base_text + "\n" + "\n".join(chunk.hypothetical_questions)
+
+                texts_to_embed.append(base_text)
 
             # 批量向量化
             if texts_to_embed:
@@ -429,6 +432,17 @@ class RAGPipeline:
                 category_filter=category_filter,
             )
 
+        # Advanced RAG P0-2 SelfQuery：LLM 从自然语言抽 category 过滤条件。
+        # 必须在 hooks 之后（hooks 可能改写 query）、具体检索执行之前注入。
+        if not category_filter and decision in {
+            RetrievalDecision.RETRIEVE,
+            RetrievalDecision.SQL,
+        } and rag_config.features.get("self_query", False):
+            sq = get_self_query_parser().parse(rewritten_query)
+            category_filter = sq.get("category_filter") or category_filter
+            if category_filter:
+                logger.info("SelfQuery 抽出过滤条件: category={}", category_filter)
+
         route_plan = self.self_rag.plan_routes(rewritten_query, decision)
         route_trace: List[RouteStepTrace] = []
         rerank_results: List[RerankResult] = []
@@ -509,6 +523,18 @@ class RAGPipeline:
                 break
 
         if not rerank_results and not graph_results and not database_results:
+            # Advanced RAG P0-2 兜底：SelfQuery 过滤后结果全空 → 去掉 category_filter 重试一次
+            if category_filter and rag_config.features.get("self_query", False):
+                logger.warning(
+                    "SelfQuery category_filter={} 过滤后无结果，去掉过滤重试", category_filter
+                )
+                return self.retrieve(
+                    query,
+                    top_k=top_k,
+                    category_filter=None,
+                    skip_self_rag=True,
+                    feedback=feedback,
+                )
             return RAGResponse(
                 context="",
                 sources=[],
@@ -531,6 +557,7 @@ class RAGPipeline:
             quality,
             graph_results,
             database_results,
+            query=query,
         )
 
         sources = self._build_sources(
@@ -1056,6 +1083,7 @@ class RAGPipeline:
         quality: RetrievalQuality,
         graph_results: Optional[List[Dict[str, Any]]] = None,
         database_results: Optional[List[Dict[str, Any]]] = None,
+        query: str = "",
     ) -> str:
         """构建检索上下文"""
         graph_results = graph_results or []
@@ -1079,6 +1107,16 @@ class RAGPipeline:
         else:
             # 低质量，只取最相关的
             parts = [results[0].full_text or results[0].content] if results else []
+
+        # Advanced RAG P1-2 规则版上下文压缩：逐 chunk 按 query 关键词保留相关句子。
+        # 零延迟，失败降级原文。默认关闭，RAG_CONTEXT_COMPRESS=true 时启用。
+        if rag_config.features.get("context_compress", False) and query and parts:
+            try:
+                from .context_compressor import compress
+
+                parts = [compress(p, query) for p in parts]
+            except Exception as exc:
+                logger.debug("上下文压缩失败，降级原文: {}", exc)
 
         # 追加图谱上下文
         parts.extend([item.get("content", "") for item in graph_results if item.get("content")])

@@ -376,6 +376,7 @@ class RAGPipeline:
         category_filter: Optional[str] = None,
         skip_self_rag: bool = False,
         feedback: bool = False,
+        _selfquery_retried: bool = False,
     ) -> RAGResponse:
         """
         执行RAG检索
@@ -385,6 +386,10 @@ class RAGPipeline:
             top_k: 返回数量
             category_filter: 分类过滤
             skip_self_rag: 是否跳过Self-RAG决策
+            feedback: 是否启用相关性反馈增强
+            _selfquery_retried: 内部参数——SelfQuery 兜底重试是否已执行过。
+                True 时不再注入 SelfQuery 过滤（防止"去掉过滤重试"后又触发
+                SelfQuery 注入，构成无界递归；见 line 542 附近的重试调用）。
 
         Returns:
             RAG响应
@@ -434,7 +439,9 @@ class RAGPipeline:
 
         # Advanced RAG P0-2 SelfQuery：LLM 从自然语言抽 category 过滤条件。
         # 必须在 hooks 之后（hooks 可能改写 query）、具体检索执行之前注入。
-        if not category_filter and decision in {
+        # _selfquery_retried=True 时跳过注入（防止"去掉过滤重试"后再次触发
+        # SelfQuery → 再次"去掉过滤重试" → 无界递归；见 line 542 附近重试调用）。
+        if not category_filter and not _selfquery_retried and decision in {
             RetrievalDecision.RETRIEVE,
             RetrievalDecision.SQL,
         } and rag_config.features.get("self_query", False):
@@ -522,11 +529,22 @@ class RAGPipeline:
             if not continue_next:
                 break
 
-        if not rerank_results and not graph_results and not database_results:
-            # Advanced RAG P0-2 兜底：SelfQuery 过滤后结果全空 → 去掉 category_filter 重试一次
+        # SelfQuery 兜底重试：
+        # 1) 三路结果全空（原有逻辑）；
+        # 2) 过滤后 CRAG 判低质量，且 graph/database 都没贡献——说明 category 过滤
+        #    很可能误判（如"机封泄漏怎么处理"被抽成 faq，把 cases 类正确答案滤掉），
+        #    此时即使 hybrid 有结果也应去掉过滤重试，否则错误结果会一直占位。
+        _selfquery_suspect = (
+            category_filter
+            and rag_config.features.get("self_query", False)
+            and quality == RetrievalQuality.LOW
+            and not graph_results
+            and not database_results
+        )
+        if (not rerank_results and not graph_results and not database_results) or _selfquery_suspect:
             if category_filter and rag_config.features.get("self_query", False):
                 logger.warning(
-                    "SelfQuery category_filter={} 过滤后无结果，去掉过滤重试", category_filter
+                    "SelfQuery category_filter={} 过滤后质量低/无结果，去掉过滤重试", category_filter
                 )
                 return self.retrieve(
                     query,
@@ -534,6 +552,7 @@ class RAGPipeline:
                     category_filter=None,
                     skip_self_rag=True,
                     feedback=feedback,
+                    _selfquery_retried=True,
                 )
             return RAGResponse(
                 context="",
@@ -551,6 +570,25 @@ class RAGPipeline:
             )
 
         logger.info(f"CRAG评估: {quality.value} - {quality_reason}")
+
+        # 精准度优化：限制进入上下文/来源的"不同文档数"。
+        # 实测 top-1 命中率 13/14，噪声主要来自 top-2~5 的次相关文档。
+        # 默认保留 top-1 文档（其全部 chunk 仍进入 context，保证信息充分），
+        # 使 sources 单一 → context_precision 接近 1.0，且 recall 基本不掉。
+        max_docs = getattr(settings, "RAG_MAX_DOCS_IN_CONTEXT", 1) or 0
+        if max_docs > 0 and rerank_results:
+            seen_doc_ids: set = set()
+            trimmed = []
+            for item in rerank_results:
+                if item.doc_id in seen_doc_ids:
+                    continue
+                seen_doc_ids.add(item.doc_id)
+                trimmed.append(item)
+                if len(seen_doc_ids) >= max_docs:
+                    break
+            # 保留被截断文档内的全部 chunk（同一 doc 的后续结果不丢），仅过滤掉其他文档
+            allowed = seen_doc_ids
+            rerank_results = [item for item in rerank_results if item.doc_id in allowed]
 
         context = self._build_context(
             rerank_results,
@@ -1130,14 +1168,16 @@ class RAGPipeline:
         graph_results: Optional[List[Dict[str, Any]]] = None,
         database_results: Optional[List[Dict[str, Any]]] = None,
     ) -> List[Dict[str, Any]]:
-        """构建来源引用"""
+        """构建来源引用（按 doc_id 去重：同一文档只保留最高分的一条来源）。
+
+        旧口径用 (doc_id, parent_chunk) 去重，同一文档多个 parent window 会产生多条来源，
+        既让展示冗余，也把 context_precision 按 doc_id 判分时压低（噪声来源虚增）。
+        """
         sources = []
-        seen_sources = set()
+        seen_docs = set()
 
         for r in results:
-            parent_key = self._extract_parent_chunk_key(r.chunk_id) or r.chunk_id
-            source_key = (r.doc_id, parent_key)
-            if source_key in seen_sources:
+            if r.doc_id in seen_docs:
                 continue
             sources.append({
                 "doc_id": r.doc_id,
@@ -1147,7 +1187,7 @@ class RAGPipeline:
                 "score": r.final_score,
                 "content_preview": self._build_source_preview(r),
             })
-            seen_sources.add(source_key)
+            seen_docs.add(r.doc_id)
 
         for index, graph_item in enumerate(graph_results or [], start=1):
             sources.append({

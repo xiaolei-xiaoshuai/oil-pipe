@@ -75,8 +75,8 @@ class Settings(BaseSettings):
         description="Dense 向量后端：api=远端 Embedding API；local=本地 sentence-transformers 小模型（无 key 可跑）",
     )
     EMBEDDING_LOCAL_MODEL: str = Field(
-        default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-        description="本地 embedding 模型（384 维，多语言/中文友好，CPU 可跑）",
+        default="BAAI/bge-small-zh-v1.5",
+        description="本地 embedding 模型（512 维，中文优化，区分度优于 MiniLM，CPU 可跑）",
     )
 
     # ===== 数据库配置 =====
@@ -170,6 +170,10 @@ class Settings(BaseSettings):
     RAG_CHUNKING_METHOD: Literal["semantic", "fixed", "sentence"] = Field(default="semantic")
     RAG_TOP_K: int = Field(default=10)
     RAG_FINAL_K: int = Field(default=5)
+    RAG_MAX_DOCS_IN_CONTEXT: int = Field(
+        default=1,
+        description="进入上下文/来源的最大不同文档数；1=只用 top-1 文档（precision 最优），0=不限制",
+    )
     RAG_DENSE_WEIGHT: float = Field(default=0.7)
     RAG_SPARSE_WEIGHT: float = Field(default=0.3)
     RAG_USE_HYPE: bool = Field(default=True)

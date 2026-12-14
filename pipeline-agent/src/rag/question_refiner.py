@@ -59,7 +59,7 @@ def _load_hitl_module():
 
     # 重新从文件加载（覆盖可能残缺的 sys.modules 条目）
     try:
-        pkg_dir = pathlib.Path(__file__).resolve().parent.parent.parent  # src/
+        pkg_dir = pathlib.Path(__file__).resolve().parent.parent  # src/
         hitl_path = pkg_dir / "workflows" / "hitl.py"
         spec = importlib.util.spec_from_file_location(
             "src.workflows.hitl",
@@ -113,10 +113,14 @@ def _max_refine_rounds() -> int:
 
 
 def _hitl_timeout_seconds() -> int:
-    """HITL 等待超时（默认 300 秒）。"""
+    """HITL 等待超时（默认 300 秒）。
+
+    下限为 0：允许 .env 设 5/10/30 等任意值，本地测试可压到 5s 避免白等。
+    生产有用户交互时按 SLA 调（5s 太短则设 10-30s）。
+    """
     raw = os.environ.get("QUESTION_REFINE_HITL_TIMEOUT", "300")
     try:
-        return max(30, int(raw))
+        return max(0, int(raw))
     except (ValueError, TypeError):
         return 300
 

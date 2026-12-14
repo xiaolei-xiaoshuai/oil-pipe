@@ -48,6 +48,18 @@ class HybridEmbeddings:
     2. Sparse Embedding - 使用BM25
     """
 
+    @staticmethod
+    def _probe_local_dimension(model_name: str) -> int:
+        """探测本地模型实际维度；失败回退 384。"""
+        try:
+            from sentence_transformers import SentenceTransformer
+
+            m = SentenceTransformer(model_name, device="cpu")
+            return int(m.get_sentence_embedding_dimension())
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("探测本地 embedding 维度失败，回退 384: {}", exc)
+            return 384
+
     def __init__(
         self,
         model: str = None,
@@ -64,10 +76,10 @@ class HybridEmbeddings:
         """
         self.backend = settings.EMBEDDING_BACKEND  # "api" | "local"
         if self.backend == "local":
-            # 本地小模型：模型名跟随本地模型；维度由本地模型实际维度决定（默认
-            # 多语言 MiniLM = 384），不受 api 用的 EMBEDDING_DIMENSION(1024) 影响
+            # 本地小模型：维度由模型实际维度决定（MiniLM=384 / bge-small-zh=512），
+            # 避免换模型后硬编码 384 导致建表维度错误
             self.model = model or settings.EMBEDDING_LOCAL_MODEL
-            self.dimension = dimension or 384
+            self.dimension = dimension or self._probe_local_dimension(self.model)
         else:
             self.model = model or settings.EMBEDDING_MODEL
             self.dimension = dimension or settings.EMBEDDING_DIMENSION

@@ -11,10 +11,21 @@ from langchain_openai import ChatOpenAI
 from src.config import settings
 from src.utils import logger
 
-ALLOWED_CATEGORIES = {"cases", "faq", "operations", "standards", "formulas"}
+# 只信任语义边界清晰的 category：cases=故障案例、formulas=计算公式、standards=规范标准。
+# faq/operations 与"怎么处理/如何做"问法高度重叠，实测会把 cases 类故障问题误判成 faq，
+# 导致正确答案被过滤掉，因此从可过滤白名单中移除（解析器仍可识别，但不作为过滤条件）。
+ALLOWED_CATEGORIES = {"cases", "formulas", "standards"}
+_UNTRUSTED_CATEGORIES = {"faq", "operations"}
 
 _PROMPT = """你是检索条件抽取器。只从问题里抽取明确的元数据过滤条件，输出严格 JSON。
 category 只能是这些值之一：{categories}；抽不到就填空字符串。不要臆造。
+特别注意：
+- 只有问题明确提到"故障案例/案例/事故/故障处置"才归 cases；
+- 提到"计算公式/公式/如何计算"才归 formulas；
+- 提到"GB 国标/行业规范条文/规范标准"才归 standards。
+反例（避免误判）：
+- "检修报告/维护计划/检查清单/安全要求/设备维护要求"这类**报告/清单型**内容归 cases（故障处置类），**不归 standards**；
+- "怎么处理/如何做/为什么/什么原因"泛指问法不代表任何类别，填""。
 输出格式：{{"category": "...", "tags": [...]}}
 
 问题：{query}

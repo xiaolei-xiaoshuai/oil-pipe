@@ -24,6 +24,12 @@ from langgraph.types import Command
 
 from src.agents.knowledge_agent import get_knowledge_agent
 from src.config import settings
+from src.memory import (
+    LongTermMemoryItem,
+    get_conversation_memory,
+    get_long_term_store,
+    get_summarizer,
+)
 from src.mcp import ensure_builtin_mcp_servers_sync
 from src.skills import get_skill_runtime
 from src.tool_search import get_tool_search_engine
@@ -83,6 +89,56 @@ def _get_react_system_prompt() -> str:
 
 def _get_final_synthesis_prompt() -> str:
     return _skill_runtime.get_prompt("final-synthesis", "system")
+
+
+# ═══════════════════════════════════════════════════════════════
+# 记忆接入：会话内 ConversationMemory + 跨会话长期记忆 + LLM 摘要
+# 任何失败都降级跳过，不阻断主对话链路。
+# ═══════════════════════════════════════════════════════════════
+
+
+def _memory_system_message(session_id: str) -> Optional[SystemMessage]:
+    """把跨会话长期记忆作为 system message 注入本轮输入。"""
+    if not settings.AGENT_USE_MEMORY:
+        return None
+    try:
+        items = get_long_term_store().list_by_session(session_id)
+        if not items:
+            return None
+        summary = next((item for item in items if item.get("key") == "conversation_summary"), None)
+        lines: List[str] = []
+        if summary:
+            lines.append(f"历史对话摘要：{summary.get('value', '')}")
+        for item in [i for i in items if i.get("key") != "conversation_summary"][:5]:
+            lines.append(f"- {item.get('key')}: {item.get('value')}")
+        if not lines:
+            return None
+        return SystemMessage(content="[长期记忆]\n" + "\n".join(lines))
+    except Exception as exc:  # noqa: BLE001 - Redis down / bad payload → skip memory
+        logger.debug("长期记忆读取失败，跳过注入: {}", exc)
+        return None
+
+
+def _persist_memory(session_id: str, user_input: str, response: str) -> None:
+    """落盘会话轮次；达到阈值时 LLM 摘要并写入长期记忆。"""
+    if not settings.AGENT_USE_MEMORY or not response:
+        return
+    try:
+        memory = get_conversation_memory()
+        memory.add_message(session_id, "user", user_input)
+        memory.add_message(session_id, "assistant", response)
+        history = memory.get_history(session_id)
+        if len(history) >= settings.AGENT_MEMORY_SUMMARY_THRESHOLD:
+            messages = [{"role": turn.role, "content": turn.content} for turn in history]
+            summary = get_summarizer().summarize(messages)
+            if summary:
+                get_long_term_store().upsert(
+                    session_id,
+                    LongTermMemoryItem(key="conversation_summary", value=summary),
+                )
+                memory.clear_session(session_id)
+    except Exception as exc:  # noqa: BLE001 - 记忆失败不影响回答
+        logger.debug("会话记忆写入失败，降级跳过: {}", exc)
 
 
 def _extract_latest_user_query(messages: List[Any]) -> str:
@@ -363,11 +419,14 @@ class AgentWorkflow:
         session_id = session_id or generate_session_id()
         config = {"configurable": {"thread_id": session_id}}
         try:
-            result = self.app.invoke(
-                {"messages": [{"role": "user", "content": user_input}]},
-                config=config,
-            )
-            return self._build_response(result, session_id, trace_id)
+            messages: List[Any] = [{"role": "user", "content": user_input}]
+            memory_message = _memory_system_message(session_id)
+            if memory_message is not None:
+                messages.insert(0, memory_message)
+            result = self.app.invoke({"messages": messages}, config=config)
+            response = self._build_response(result, session_id, trace_id)
+            _persist_memory(session_id, user_input, str(response.get("response") or ""))
+            return response
         except Exception as exc:
             logger.error(f"Workflow invoke failed: {exc}")
             return {
@@ -386,11 +445,14 @@ class AgentWorkflow:
         session_id = session_id or generate_session_id()
         config = {"configurable": {"thread_id": session_id}}
         try:
-            result = await self.app.ainvoke(
-                {"messages": [{"role": "user", "content": user_input}]},
-                config=config,
-            )
-            return self._build_response(result, session_id, trace_id)
+            messages: List[Any] = [{"role": "user", "content": user_input}]
+            memory_message = _memory_system_message(session_id)
+            if memory_message is not None:
+                messages.insert(0, memory_message)
+            result = await self.app.ainvoke({"messages": messages}, config=config)
+            response = self._build_response(result, session_id, trace_id)
+            _persist_memory(session_id, user_input, str(response.get("response") or ""))
+            return response
         except Exception as exc:
             logger.error(f"Workflow ainvoke failed: {exc}")
             return {
@@ -472,7 +534,11 @@ class AgentWorkflow:
           {"type": "error", "error": "..."}              — 出错
         """
         config = {"configurable": {"thread_id": session_id}}
-        input_data = {"messages": [{"role": "user", "content": user_input}]}
+        input_messages: List[Any] = [{"role": "user", "content": user_input}]
+        memory_message = _memory_system_message(session_id)
+        if memory_message is not None:
+            input_messages.insert(0, memory_message)
+        input_data = {"messages": input_messages}
         final_content = ""
         tool_calls_record = []
 
@@ -560,6 +626,7 @@ class AgentWorkflow:
                 draft_response=final_content,
                 tool_calls=tool_calls_record,
             )
+            _persist_memory(session_id, user_input, final_content)
             intent = self._infer_intent(tool_calls_record)
             yield {
                 "type": "done",

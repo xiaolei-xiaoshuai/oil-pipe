@@ -60,9 +60,14 @@ class KnowledgeGraphBuilder:
 
         self.graph.clear()
         data_path = Path(data_dir)
+        expert_nodes_before = set(self.graph.nodes)
         self._load_equipment_data(data_path / "equipment.json")
         self._load_fault_causal_data(data_path / "fault_causal.json")
         self._load_standards_data(data_path / "standards.json")
+        # 专家种子数据没有 doc_id → 社区 source_docs 全空。统一给这一批
+        # 种子节点回填一个稳定的溯源标识，文档节点自身的 doc_id 不受影响。
+        for node_id in set(self.graph.nodes) - expert_nodes_before:
+            self.graph.nodes[node_id].setdefault("doc_id", "expert_seed_data")
         self._load_document_graph(Path(document_graph_path))
         self._built = True
         self._data_dir = str(data_path)

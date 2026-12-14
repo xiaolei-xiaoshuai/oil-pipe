@@ -25,7 +25,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:30:24",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "1b7c13f6ceba": {
       "doc_id": "1b7c13f6ceba",
@@ -52,137 +52,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:44:55",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "d72846effdd7": {
-      "doc_id": "d72846effdd7",
-      "title": "4月1日测试2",
-      "source": "手动录入",
-      "category": "faq",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "kb_test_document_oil-20260401183417954204.md",
-      "relative_path": "faq/kb_test_document_oil-20260401183417954204.md",
-      "file_type": "md",
-      "file_size_bytes": 3844,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 15,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "07329df9117f": {
-      "doc_id": "07329df9117f",
-      "title": "知识库录入演示专业文件",
-      "source": "手动录入",
-      "category": "faq",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "知识库录入演示专业文件-20260412191111601511.md",
-      "relative_path": "faq/知识库录入演示专业文件-20260412191111601511.md",
-      "file_type": "md",
-      "file_size_bytes": 7876,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 23,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "f13a68437e7a": {
-      "doc_id": "f13a68437e7a",
-      "title": "智能案例",
-      "source": "手动录入",
-      "category": "faq",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "README-20260411192918176737.md",
-      "relative_path": "faq/README-20260411192918176737.md",
-      "file_type": "md",
-      "file_size_bytes": 679,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 5,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "626b9b9ad909": {
-      "doc_id": "626b9b9ad909",
-      "title": "知识库录入功能测试",
-      "source": "手动录入",
-      "category": "faq",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "知识库录入功能测试-20260408184908821780.docx",
-      "relative_path": "faq/知识库录入功能测试-20260408184908821780.docx",
-      "file_type": "docx",
-      "file_size_bytes": 10438,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 1,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "2f3178b51887": {
-      "doc_id": "2f3178b51887",
-      "title": "知识库录入功能测试",
-      "source": "手动录入",
-      "category": "faq",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "知识库录入功能测试-20260408185941664324.docx",
-      "relative_path": "faq/知识库录入功能测试-20260408185941664324.docx",
-      "file_type": "docx",
-      "file_size_bytes": 10438,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 1,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "a5aec2d72c8f": {
       "doc_id": "a5aec2d72c8f",
@@ -209,7 +79,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "f58cedd31e16": {
       "doc_id": "f58cedd31e16",
@@ -236,33 +106,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "73da68f6c3f2": {
-      "doc_id": "73da68f6c3f2",
-      "title": "小故事",
-      "source": "手动录入",
-      "category": "cases",
-      "tags": [
-        "知识库"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "向量化测试-20260330204449114309.docx",
-      "relative_path": "cases/向量化测试-20260330204449114309.docx",
-      "file_type": "docx",
-      "file_size_bytes": 11832,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 2,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "3dbf2173b74a": {
       "doc_id": "3dbf2173b74a",
@@ -288,7 +132,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "02b2c1119dd7": {
       "doc_id": "02b2c1119dd7",
@@ -315,7 +159,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "42fd07518c87": {
       "doc_id": "42fd07518c87",
@@ -342,7 +186,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "228841109a14": {
       "doc_id": "228841109a14",
@@ -369,7 +213,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "c388140d9d07": {
       "doc_id": "c388140d9d07",
@@ -396,7 +240,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T08:53:08",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "0326ea0c8685": {
       "doc_id": "0326ea0c8685",
@@ -423,61 +267,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-09T09:10:21",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "7121beb91e41": {
-      "doc_id": "7121beb91e41",
-      "title": "T-A A3 纯内容文档",
-      "source": "ta-a3-pure-content",
-      "category": "operations",
-      "tags": [
-        "operations",
-        "ingest"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "T-A-A3-纯内容文档-20261010090739362594.md",
-      "relative_path": "operations/T-A-A3-纯内容文档-20261010090739362594.md",
-      "file_type": "md",
-      "file_size_bytes": 239,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 1,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-10T09:07:39",
-      "updated_at": "2026-10-11T17:17:12"
-    },
-    "2499db42a848": {
-      "doc_id": "2499db42a848",
-      "title": "T-C 基线普通文档",
-      "source": "tc-a5-baseline-doc",
-      "category": "operations",
-      "tags": [
-        "operations",
-        "ingest"
-      ],
-      "author": null,
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "T-C-基线普通文档-20261010100415646214.md",
-      "relative_path": "operations/T-C-基线普通文档-20261010100415646214.md",
-      "file_type": "md",
-      "file_size_bytes": 104,
-      "source_type": "upload",
-      "status": "indexed",
-      "chunk_count": 1,
-      "ingest_stage": "DONE",
-      "progress_percent": 100,
-      "created_at": "2026-10-10T10:04:16",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "04430bda72fa": {
       "doc_id": "04430bda72fa",
@@ -504,7 +294,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T12:12:53",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "f10556fa8a41": {
       "doc_id": "f10556fa8a41",
@@ -531,7 +321,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T12:12:53",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "2b37f768c840": {
       "doc_id": "2b37f768c840",
@@ -554,11 +344,11 @@
       "file_size_bytes": 5767,
       "source_type": "local_file",
       "status": "indexed",
-      "chunk_count": 2,
+      "chunk_count": 6,
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T12:12:53",
-      "updated_at": "2026-10-12T13:36:19"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "1c5ae7d0a475": {
       "doc_id": "1c5ae7d0a475",
@@ -585,7 +375,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T12:12:53",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "5c351266e819": {
       "doc_id": "5c351266e819",
@@ -608,11 +398,11 @@
       "file_size_bytes": 5993,
       "source_type": "local_file",
       "status": "indexed",
-      "chunk_count": 5,
+      "chunk_count": 10,
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T14:26:24",
-      "updated_at": "2026-10-12T19:27:56"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "56b057bf88c6": {
       "doc_id": "56b057bf88c6",
@@ -639,7 +429,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T14:26:24",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "bc8ddc028bf4": {
       "doc_id": "bc8ddc028bf4",
@@ -666,7 +456,7 @@
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T15:46:55",
-      "updated_at": "2026-10-11T17:17:12"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "20b77ddfc180": {
       "doc_id": "20b77ddfc180",
@@ -689,11 +479,11 @@
       "file_size_bytes": 2384,
       "source_type": "local_file",
       "status": "indexed",
-      "chunk_count": 3,
+      "chunk_count": 5,
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T15:46:55",
-      "updated_at": "2026-10-12T22:14:30"
+      "updated_at": "2026-12-14T08:44:19"
     },
     "465e9dd71e50": {
       "doc_id": "465e9dd71e50",
@@ -713,18 +503,18 @@
       "file_name": "G-E7-年度检修报告-202610110000000003.md",
       "relative_path": "cases/G-E7-年度检修报告-202610110000000003.md",
       "file_type": "md",
-      "file_size_bytes": 15195,
+      "file_size_bytes": 15431,
       "source_type": "local_file",
       "status": "indexed",
-      "chunk_count": 13,
+      "chunk_count": 23,
       "ingest_stage": "DONE",
       "progress_percent": 100,
       "created_at": "2026-10-11T17:00:48",
-      "updated_at": "2026-10-12T13:35:41"
+      "updated_at": "2026-12-14T08:44:19"
     },
-    "ae0731557590": {
-      "doc_id": "ae0731557590",
-      "title": "知识库录入测试文档",
+    "48eeb1ca4757": {
+      "doc_id": "48eeb1ca4757",
+      "title": "管道能耗分析系统知识库录入资料",
       "source": "手动录入",
       "category": "faq",
       "tags": [
@@ -736,52 +526,26 @@
       "version": null,
       "external_id": null,
       "effective_at": null,
-      "file_name": "kb_test_document-20260401143502353320.md",
-      "relative_path": "faq/kb_test_document-20260401143502353320.md",
-      "file_type": "md",
-      "file_size_bytes": 4088,
+      "file_name": "管道能耗分析系统知识库录入资料-20261009171815948799.docx",
+      "relative_path": "faq/管道能耗分析系统知识库录入资料-20261009171815948799.docx",
+      "file_type": "docx",
+      "file_size_bytes": 50987,
       "source_type": "upload",
-      "status": "uploaded",
-      "chunk_count": 0,
-      "ingest_stage": "QUEUED",
-      "progress_percent": 0,
-      "created_at": "2026-10-12T13:39:53",
-      "updated_at": "2026-10-12T13:39:53"
+      "status": "indexed",
+      "chunk_count": 11,
+      "ingest_stage": "DONE",
+      "progress_percent": 100,
+      "created_at": "2026-12-10T16:11:19",
+      "updated_at": "2026-12-14T08:44:19"
     },
-    "0e496eff19e4": {
-      "doc_id": "0e496eff19e4",
-      "title": "测试文档",
-      "source": "手册",
-      "category": "faq",
+    "93a4535a292e": {
+      "doc_id": "93a4535a292e",
+      "title": "G-E7-年度检修报告",
+      "source": "distill",
+      "category": "cases",
       "tags": [
-        "测试"
-      ],
-      "author": "江玉龙",
-      "summary": null,
-      "language": "zh-CN",
-      "version": null,
-      "external_id": null,
-      "effective_at": null,
-      "file_name": "knowledge-upload-test-20260329192059107696.md",
-      "relative_path": "faq/knowledge-upload-test-20260329192059107696.md",
-      "file_type": "md",
-      "file_size_bytes": 1107,
-      "source_type": "upload",
-      "status": "uploaded",
-      "chunk_count": 0,
-      "ingest_stage": "QUEUED",
-      "progress_percent": 0,
-      "created_at": "2026-10-12T13:39:53",
-      "updated_at": "2026-10-12T13:39:53"
-    },
-    "2f839342aa6f": {
-      "doc_id": "2f839342aa6f",
-      "title": "T-A A4 LLM降级测试文档",
-      "source": "ta-a4-llm-degrade",
-      "category": "operations",
-      "tags": [
-        "operations",
-        "ingest"
+        "cases",
+        "distilled"
       ],
       "author": null,
       "summary": null,
@@ -789,17 +553,17 @@
       "version": null,
       "external_id": null,
       "effective_at": null,
-      "file_name": "T-A-A4-LLM降级测试文档-20261010092256578308.md",
-      "relative_path": "operations/T-A-A4-LLM降级测试文档-20261010092256578308.md",
+      "file_name": "G-E7-年度检修报告-20261210160754516365.md",
+      "relative_path": "cases/G-E7-年度检修报告-20261210160754516365.md",
       "file_type": "md",
-      "file_size_bytes": 215,
+      "file_size_bytes": 9971,
       "source_type": "upload",
-      "status": "uploaded",
-      "chunk_count": 0,
-      "ingest_stage": "QUEUED",
-      "progress_percent": 0,
-      "created_at": "2026-10-12T13:39:53",
-      "updated_at": "2026-10-12T13:39:53"
+      "status": "indexed",
+      "chunk_count": 18,
+      "ingest_stage": "DONE",
+      "progress_percent": 100,
+      "created_at": "2026-12-10T16:14:33",
+      "updated_at": "2026-12-14T08:44:19"
     }
   }
 }

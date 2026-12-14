@@ -106,24 +106,104 @@ def grade_precision(v: float) -> str:
 
 
 def llm_judge_available() -> bool:
-    """探测 LLM judge 是否可用（ragas 或 LLM key 可达）。
-
-    本环境 LLM 不可达 + ragas 未装 → 返回 False，生成侧 2 指标走降级。
-    """
+    """探测本地 Gemma 4（oMLX OpenAI 兼容端点）是否可作为 LLM judge。"""
     try:
-        import ragas  # noqa: F401
+        from src.llm import get_llm_client
 
-        return True
+        reply = get_llm_client().complete("只回复 ok", timeout=60)
+        return bool(reply and "ok" in str(reply).lower())
     except Exception:
         return False
 
 
+def _judge_score(prompt: str) -> Optional[float]:
+    """让 Gemma 4 输出 0-1 分数；解析失败返回 None（降级）。"""
+    try:
+        from src.llm import get_llm_client
+
+        raw = get_llm_client().complete(prompt, timeout=120)
+        import json
+        import re
+
+        text = str(raw or "").strip()
+        match = re.search(r"\{[\s\S]*\}", text)
+        if match:
+            value = json.loads(match.group(0)).get("score")
+        else:
+            value = re.search(r"0(?:\.\d+)?|1(?:\.0+)?", text)
+            value = value.group(0) if value else None
+        score = float(value)
+        if not 0.0 <= score <= 1.0:
+            return None
+        return score
+    except Exception as exc:  # noqa: BLE001 - judge 失败降级
+        print(f"[judge] 打分失败，降级: {exc}")
+        return None
+
+
+def faithfulness_judge(question: str, contexts: str, answer: str) -> Optional[float]:
+    """逐句核对答案是否完全基于上下文（faithfulness，Gemma 4 judge）。"""
+    prompt = (
+        "你是 RAG 评估裁判。判断【答案】中的每一条事实是否都能从【上下文】推出，"
+        "不能臆造、不能把常识当成上下文证据。输出严格 JSON：{\"score\": 0到1的小数}。"
+        "1.0=全部有据，0.0=完全无据。不要输出其他内容。\n\n"
+        f"问题：{question}\n\n上下文：{contexts[:3000]}\n\n答案：{answer[:2000]}\n\nJSON："
+    )
+    return _judge_score(prompt)
+
+
+def answer_relevancy_judge(question: str, answer: str) -> Optional[float]:
+    """判断答案是否直接回答问题（answer_relevancy，Gemma 4 judge）。"""
+    prompt = (
+        "你是 RAG 评估裁判。判断【答案】是否直接、切题地回答了【问题】，"
+        "忽略冗长但与问题无关的内容。输出严格 JSON：{\"score\": 0到1的小数}。"
+        "1.0=完全切题，0.0=完全跑题。不要输出其他内容。\n\n"
+        f"问题：{question}\n\n答案：{answer[:2000]}\n\nJSON："
+    )
+    return _judge_score(prompt)
+
+
+def answer_point_coverage_judge(points: List[str], answer: str) -> Optional[float]:
+    """语义答案覆盖率：标准答案要点中被【答案】实际涵盖的比例。
+
+     closest to RAGAS 的语义判定：不在意 doc_id，而在意信息点是否到位。
+    """
+    if not points:
+        return None
+    numbered = "\n".join(f"{i + 1}. {p}" for i, p in enumerate(points))
+    prompt = (
+        "你是 RAG 评估裁判。逐条判断【标准答案要点】中的每个要点是否已在【答案】中被"
+        "明确表达或同义涵盖。只按语义判断，不要求字句一致。输出严格 JSON："
+        "{\"covered\": [要点序号数组，如 [1,3]]}。不要输出其他内容。\n\n"
+        f"标准答案要点：\n{numbered}\n\n答案：{answer[:3000]}\n\nJSON："
+    )
+    try:
+        from src.llm import get_llm_client
+
+        raw = get_llm_client().complete(prompt, timeout=180)
+        import json as _json
+        import re as _re
+
+        text = str(raw or "").strip()
+        match = _re.search(r"\{[\s\S]*\}", text)
+        if not match:
+            return None
+        covered = _json.loads(match.group(0)).get("covered", [])
+        if not isinstance(covered, list):
+            return None
+        valid = {int(x) for x in covered if str(x).isdigit() and 1 <= int(x) <= len(points)}
+        return len(valid) / len(points)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[judge] 答案要点覆盖判定失败，降级: {exc}")
+        return None
+
+
 def faithfulness_degraded() -> str:
-    return "n/a（需 LLM judge：逐句核对答案是否完全基于上下文；本环境降级）"
+    return "n/a（LLM judge 不可用，本环境降级）"
 
 
 def answer_relevancy_degraded() -> str:
-    return "n/a（需 LLM judge：判断答案是否直接回答原问题；本环境降级）"
+    return "n/a（LLM judge 不可用，本环境降级）"
 
 
 # ---------------------------------------------------------------------------
@@ -137,47 +217,108 @@ class GoldSample:
     gold_docs: List[str]
     category: Optional[str] = None
     kind: str = "auto"
+    sample_id: str = ""
+    answer_points: List[str] = None  # type: ignore[assignment]
 
 
-def build_golden_set(limit: int = 12) -> List[GoldSample]:
+def build_golden_set(limit: int = 12, curated: bool = False) -> List[GoldSample]:
+    """curated=True 用真实业务问题 golden set（含答案要点），否则用旧自动集。"""
+    if curated:
+        path = os.path.join(os.path.dirname(__file__), "golden_set_curated.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        out: List[GoldSample] = []
+        for item in data["samples"][:limit]:
+            out.append(
+                GoldSample(
+                    query=item["query"],
+                    gold_docs=item["gold_docs"],
+                    category=item.get("category"),
+                    kind="curated",
+                    sample_id=item.get("id", ""),
+                    answer_points=item.get("answer_points", []),
+                )
+            )
+        return out
     from eval_retrieval_modes import build_golden_set as _bgs
 
-    return _bgs(limit=limit)
+    raw = _bgs(limit=limit)
+    return [
+        GoldSample(
+            query=s.query,
+            gold_docs=s.gold_docs,
+            category=s.category,
+            kind="auto",
+        )
+        for s in raw
+    ]
 
 
 # ---------------------------------------------------------------------------
-# 检索器（单路：hybrid 混合检索，不做多路融合——按用户要求）
+# 检索器（默认走 RAGPipeline 完整链路：SelfQuery + 上下文压缩 + HyPE 索引；
+# --mode retriever 则直连 HybridRetriever，用于与基线路径对照）
 # ---------------------------------------------------------------------------
 
 
-def _init_retriever():
+def _init_pipeline():
     import os
 
     os.environ["SKIP_STARTUP_WARMUP"] = "true"
+    # 评测只读：关闭入库侧 LLM 分块/抽取/蒸馏，避免每次启动重切 32 篇文档（约 30min）。
+    # 直接注入 use_contextual=False 的 chunker（rag_config.features 是 property 副本，改它无效）。
+    from src.config import settings
+    from src.rag.contextual_chunker import ContextualChunker
     from src.rag.pipeline import RAGPipeline
+    from src.config import rag_config
 
-    p = RAGPipeline()
+    settings.RAG_LLM_EXTRACT = False
+    settings.RAG_DISTILL_EXPERT_GRAPH = False
+    settings.RAG_QUESTION_REFINE = False
+    chunker = ContextualChunker(
+        chunk_size=rag_config.chunking["chunk_size"],
+        chunk_overlap=rag_config.chunking["chunk_overlap"],
+        use_contextual=False,
+        use_hype=False,
+    )
+    p = RAGPipeline(chunker=chunker)
     p.ensure_retriever_ready()
     return p
 
 
-def retrieve_doc_ranked(retriever, query: str, k: int) -> List[str]:
-    """单路 hybrid 检索 → top-k doc_id 有序列表（doc 级去重）。"""
-    results = retriever.retrieve(query, top_k=k, use_hybrid=True)
+def retrieve_doc_ranked(retriever, query: str, k: int, mode: str = "pipeline") -> List[str]:
+    """检索 → top-k doc_id 有序列表（doc 级去重）。
+
+    pipeline 模式走 RAGPipeline.retrieve()（含 SelfQuery 元数据过滤、
+    上下文压缩、HyPE 假设问题索引），从 RAGResponse.sources 提取 doc_id；
+    retriever 模式直连 HybridRetriever，与基线 eval_ragas 路径一致。
+    """
     seen: List[str] = []
-    for r in results:
-        d = str(r.doc_id)
-        if d not in seen:
-            seen.append(d)
+    if mode == "pipeline":
+        resp = retriever.retrieve(query, top_k=k, skip_self_rag=True)
+        for s in resp.sources or []:
+            d = str(s.get("doc_id", ""))
+            if not d or d.startswith("graph_"):
+                continue
+            if d not in seen:
+                seen.append(d)
+    else:
+        results = retriever.retrieve(query, top_k=k, use_hybrid=True)
+        for r in results:
+            d = str(r.doc_id)
+            if d not in seen:
+                seen.append(d)
     return seen[:k]
 
 
-def retrieve_answer(retriever, query: str, k: int) -> str:
-    """单路 hybrid 检索 → top-k chunk 拼接成"生成答案"（检索侧 answer 近算）。
+def retrieve_answer(retriever, query: str, k: int, mode: str = "pipeline") -> str:
+    """检索 → 上下文文本（生成侧 answer 近算）。
 
-    无 LLM 时 RAG 的 answer 由检索出的 chunk 拼接而成；用其做
-    answer_relevancy 的词面近算。
+    pipeline 模式直接取 RAGResponse.context（压缩后上下文）；
+    retriever 模式按基线路径把 top-k chunk 原文拼接。
     """
+    if mode == "pipeline":
+        resp = retriever.retrieve(query, top_k=k, skip_self_rag=True)
+        return (resp.context or "") if not resp.should_fallback else ""
     results = retriever.retrieve(query, top_k=k, use_hybrid=True)
     parts: List[str] = []
     for r in results:
@@ -185,6 +326,22 @@ def retrieve_answer(retriever, query: str, k: int) -> str:
         if c:
             parts.append(str(c))
     return "\n".join(parts)
+
+
+def generate_answer(question: str, contexts: str) -> str:
+    """用 Gemma 4 基于检索上下文生成答案（生成侧真实回答）。"""
+    try:
+        from src.llm import get_llm_client
+
+        prompt = (
+            "只依据下面的【上下文】回答问题。若上下文没有相关信息，明确说"
+            "「上下文未提供相关信息」，不要编造。回答简洁。\n\n"
+            f"问题：{question}\n\n上下文：{contexts[:3000]}\n\n回答："
+        )
+        return str(get_llm_client().complete(prompt, timeout=120) or "").strip()
+    except Exception as exc:  # noqa: BLE001 - 失败回退上下文拼接
+        print(f"[generate] 生成失败，回退上下文拼接: {exc}")
+        return contexts
 
 
 # ---------------------------------------------------------------------------
@@ -243,39 +400,63 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--top-k", type=int, default=5)
     ap.add_argument("--limit", type=int, default=12)
+    ap.add_argument("--mode", choices=["pipeline", "retriever"], default="pipeline",
+                    help="pipeline=走 RAGPipeline 完整链路（改造后）；retriever=直连 HybridRetriever（基线路径）")
+    ap.add_argument("--golden", choices=["curated", "auto"], default="auto",
+                    help="curated=真实业务问题+答案要点；auto=旧标题前8字（不可比）")
     ap.add_argument("--out", default="/Users/Admin/Desktop/RAGAS评测报告.md")
     args = ap.parse_args()
 
     t0 = time.time()
-    print(f"[init] 检索器 + 社区索引 ...")
-    p = _init_retriever()
-    retriever = p.retriever
+    print(f"[init] 检索器 + 社区索引 (mode={args.mode}) ...")
+    p = _init_pipeline()
+    if args.mode == "pipeline":
+        retriever = p
+    else:
+        retriever = p.retriever
 
-    samples = build_golden_set(limit=args.limit)
-    print(f"[golden] {len(samples)} 条样本")
+    samples = build_golden_set(limit=args.limit, curated=(args.golden == "curated"))
+    print(f"[golden] {len(samples)} 条样本（{args.golden}）")
 
     llm_ok = llm_judge_available()
     print(f"[probe] LLM judge 可用: {llm_ok}" + ("" if llm_ok else "（生成侧指标降级标注）"))
 
     k = args.top_k
     recalls, precisions, f1s = [], [], []
-    ans_rel = []  # 词面近算，可能 None
+    ans_rel = []  # LLM judge 或词面近算，可能 None
+    faith_scores = []  # Gemma 4 faithfulness judge
+    coverage_scores = []  # 语义答案要点覆盖率（curated golden set）
     per_sample: List[Dict[str, Any]] = []
     for s in samples:
-        ranked = retrieve_doc_ranked(retriever, s.query, k)
+        ranked = retrieve_doc_ranked(retriever, s.query, k, args.mode)
         cr = context_recall(ranked, s.gold_docs, k)
         cp = context_precision(ranked, s.gold_docs, k)
         f1 = f1_score(cp, cr)
         recalls.append(cr)
         precisions.append(cp)
         f1s.append(f1)
-        # 生成侧词面近算：检索出的 top-k chunk 拼接为 answer
-        answer = retrieve_answer(retriever, s.query, k)
-        ar = answer_relevancy_lexical(s.query, answer)
+        # 上下文：RAGPipeline.context（压缩后）或 top-k chunk 原文拼接
+        contexts = retrieve_answer(retriever, s.query, k, args.mode)
+        if llm_ok:
+            # 生成侧真实链路：Gemma 4 基于上下文作答 + 双指标 judge
+            answer = generate_answer(s.query, contexts)
+            faith = faithfulness_judge(s.query, contexts, answer)
+            ar = answer_relevancy_judge(s.query, answer)
+            if faith is not None:
+                faith_scores.append(faith)
+        else:
+            answer = contexts
+            ar = answer_relevancy_lexical(s.query, answer)
         if ar is not None:
             ans_rel.append(ar)
+        coverage = None
+        if llm_ok and s.answer_points:
+            coverage = answer_point_coverage_judge(s.answer_points, answer)
+            if coverage is not None:
+                coverage_scores.append(coverage)
         per_sample.append(
             {
+                "sample_id": s.sample_id,
                 "query": s.query,
                 "gold": s.gold_docs,
                 "ranked_top1": ranked[0] if ranked else "-",
@@ -283,7 +464,9 @@ def main() -> int:
                 "context_recall": round(cr, 3),
                 "context_precision": round(cp, 3),
                 "F1": round(f1, 3),
+                "faithfulness": round(faith, 3) if llm_ok and faith is not None else None,
                 "answer_relevancy": round(ar, 3) if ar is not None else None,
+                "point_coverage": round(coverage, 3) if coverage is not None else None,
             }
         )
 
@@ -292,13 +475,21 @@ def main() -> int:
     avg_cp = sum(precisions) / n
     avg_f1 = sum(f1s) / n
     avg_ar = (sum(ans_rel) / len(ans_rel)) if ans_rel else None
+    avg_faith = (sum(faith_scores) / len(faith_scores)) if faith_scores else None
+    avg_coverage = (sum(coverage_scores) / len(coverage_scores)) if coverage_scores else None
 
     # ---- 报告 ----
     rep: List[str] = []
     rep.append("# RAG 应用评估报告（RAGAS 五指标）\n")
     rep.append(f"- 日期：{time.strftime('%Y-%m-%d %H:%M')}")
-    rep.append(f"- 样本：{n} 条（自动生成 golden set）；top_k={k}")
-    rep.append(f"- 检索器：单路 hybrid（BM25+向量 RRF），**不做多路融合**")
+    rep.append(f"- 样本：{n} 条（{args.golden} golden set）；top_k={k}")
+    if args.mode == "pipeline":
+        rep.append("- 检索器：**RAGPipeline 完整链路（三项 Advanced-RAG 改造）**")
+        rep.append("  - P0-2 **SelfQuery**：LLM 抽 category 元数据过滤（失败自动降级 + 空结果兜底重试）")
+        rep.append("  - P1-2 **规则版上下文压缩**：_build_context 按 query 关键词逐 chunk 保留相关句子（零延迟）")
+        rep.append("  - P1-3 **HyPE 假设问题索引**：重建索引时每 chunk 生成假设问题并拼入向量化文本")
+    else:
+        rep.append("- 检索器：单路 hybrid（BM25+向量 RRF），直连 HybridRetriever（基线路径，无三项改造）")
     rep.append(f"- 耗时：{time.time() - t0:.1f}s")
 
     rep.append("\n## 检索侧指标（真实计算，无 LLM）\n")
@@ -316,54 +507,73 @@ def main() -> int:
         f"| F1 | {avg_f1:.3f} | - | 精确率与召回率调和平均（课程难比时的综合分） |"
     )
 
-    rep.append("\n## 生成侧指标（需 LLM judge，本环境自动降级 / 词面近算）\n")
+    if avg_coverage is not None:
+        rep.append("\n## 语义答案质量（curated golden set，最接近课程口径）\n")
+        rep.append("| 指标 | 值 | 说明 |")
+        rep.append("|---|---|---|")
+        rep.append(
+            f"| answer_point_coverage | {avg_coverage:.3f} | "
+            "标准答案要点被生成答案语义涵盖的比例（不看 doc_id，看信息点是否到位） |"
+        )
+
+    rep.append("\n## 生成侧指标（本地 Gemma 4 / oMLX judge）\n")
     rep.append("| 指标 | 值 | 说明 |")
     rep.append("|---|---|---|")
+    faith_disp = (
+        f"{avg_faith:.3f}（Gemma 4 judge）"
+        if avg_faith is not None
+        else faithfulness_degraded()
+    )
     rep.append(
-        f"| faithfulness | {faithfulness_degraded()} | "
+        f"| faithfulness | {faith_disp} | "
         "答案是否完全基于上下文（逐句核对，防幻觉） |"
     )
     ar_disp = (
-        f"{avg_ar:.3f}（词面近算，非 LLM judge）"
-        if avg_ar is not None
-        else answer_relevancy_degraded()
+        f"{avg_ar:.3f}（Gemma 4 judge）"
+        if llm_ok and avg_ar is not None
+        else (f"{avg_ar:.3f}（词面近算，非 LLM judge）" if avg_ar is not None else answer_relevancy_degraded())
     )
     rep.append(
         f"| answer_relevancy | {ar_disp} | "
-        "答案是否直接回答原问题（无 LLM 时用问题 2-gram 对答案的词面覆盖度近算） |"
+        "答案是否直接回答原问题 |"
     )
     if not llm_ok:
-        rep.append("\n> ⚠️ 本环境无 LLM key / ragas 未装，生成侧 2 指标降级标注，未硬编数值。")
-        rep.append(
-            "> 要真跑：`pip install ragas` + 配 LLM key，本脚本 golden set 可直接喂 ragas "
-            "评估 faithfulness/context_recall/answer_relevancy。"
-        )
+        rep.append("\n> ⚠️ 本地 Gemma 4 judge 不可达，生成侧 2 指标降级标注，未硬编数值。")
 
     rep.append("\n## 逐样本明细\n")
     rep.append(
-        "| query | gold | top-1 | 命中 | recall | precision | F1 | answer_relevancy(词面) |"
+        "| id | query | gold | top-1 | 命中 | recall | precision | F1 | faithfulness | answer_relevancy | 要点覆盖 |"
     )
-    rep.append("|---|---|---|---|---|---|---|---|")
+    rep.append("|---|---|---|---|---|---|---|---|---|---|---|")
     for row in per_sample:
         ar_cell = f"{row['answer_relevancy']}" if row["answer_relevancy"] is not None else "-"
+        faith_cell = f"{row['faithfulness']}" if row.get("faithfulness") is not None else "-"
+        cov_cell = f"{row['point_coverage']}" if row.get("point_coverage") is not None else "-"
         rep.append(
-            f"| {row['query']} | {','.join(row['gold'])} | {row['ranked_top1'][:8]} "
+            f"| {row.get('sample_id', '')} | {row['query']} | {','.join(row['gold'])} | {row['ranked_top1'][:8]} "
             f"| {'✓' if row['hit_top1'] else '✗'} | {row['context_recall']} "
-            f"| {row['context_precision']} | {row['F1']} | {ar_cell} |"
+            f"| {row['context_precision']} | {row['F1']} | {faith_cell} | {ar_cell} | {cov_cell} |"
         )
 
     rep.append(
         "\n## 结论与优化方向（课程「检索优先、生成增强」路径）\n"
-        f"- 检索侧 context_recall={avg_cr:.3f}（{grade_recall(avg_cr)}）、"
+        + (
+            f"- 语义答案要点覆盖率={sum(coverage_scores) / len(coverage_scores):.3f}"
+            f"（{args.golden} golden set，核心可信指标：答案要点是否被语义涵盖）。\n"
+            if coverage_scores
+            else ""
+        )
+        + f"- 检索侧 doc_id 口径 context_recall={avg_cr:.3f}（{grade_recall(avg_cr)}）、"
         f"context_precision={avg_cp:.3f}（{grade_precision(avg_cp)}）；"
         f" 若两者难比，看 F1={avg_f1:.3f}。\n"
-        f"- 生成侧 answer_relevancy（词面近算）={f'{avg_ar:.3f}' if avg_ar is not None else 'n/a'}，"
-        "仅量级参考；faithfulness 需 LLM judge，本环境降级不硬编。\n"
+        f"- 生成侧 faithfulness={f'{avg_faith:.3f}' if avg_faith is not None else 'n/a'}、"
+        f"answer_relevancy={f'{avg_ar:.3f}' if avg_ar is not None else 'n/a'}"
+        f"（{'Gemma 4 judge' if llm_ok else '降级/词面近算'}）。\n"
         "- 按课程「先固根基再求精进」：recall 低 → 检索器未覆盖关键文档，"
         "可加查询改写 / 混合检索权重；precision 低 → top-k 引入噪声，"
         "可加重排序 / 收紧 top_k / 调 chunk 大小。\n"
-        "- 生成侧配 LLM key + ragas 后可把 answer_relevancy 换成 LLM judge 分、"
-        "并补 faithfulness，完成五指标闭环。"
+        "- 五指标闭环：检索侧 recall/precision/F1 + 生成侧 faithfulness/answer_relevancy，"
+        "均由本地 Gemma 4（oMLX）驱动，无外部 LLM key。"
     )
 
     with open(args.out, "w", encoding="utf-8") as f:

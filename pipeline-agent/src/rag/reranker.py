@@ -58,26 +58,25 @@ class Reranker:
         self._tokenizer = None
 
     def _load_model(self):
-        """加载重排序模型"""
+        """加载重排序模型（sentence_transformers.CrossEncoder）。
+
+        bge-reranker-base 是 CrossEncoder 架构（XLM-RoBERTa base + 打分头）。
+        旧实现用 AutoModelForSequenceClassification 手动 tokenizer+forward，
+        既易踩 num_labels/architecture 坑，又对原始 logits 做错误的 sigmoid
+        （logits 已是相关性分，sigmoid(负值) 几乎全 < threshold 阈值 → 静默丢光）。
+        CrossEncoder.predict 直接返回 [query, passage] 相关性原始分，排序正确。
+        """
         if self._model is not None:
             return
 
         try:
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer
-            import torch
+            from sentence_transformers import CrossEncoder
 
-            device = "cuda" if self.use_gpu and torch.cuda.is_available() else "cpu"
-
-            self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-            self._model = AutoModelForSequenceClassification.from_pretrained(
-                self.model_name
-            ).to(device)
-            self._model.eval()
-
-            logger.info(f"已加载重排序模型: {self.model_name} on {device}")
+            self._model = CrossEncoder(self.model_name, trust_remote_code=True)
+            logger.info(f"已加载重排序模型: {self.model_name} (CrossEncoder)")
 
         except ImportError:
-            logger.warning("transformers未安装，使用简化重排序")
+            logger.warning("sentence_transformers未安装，使用简化重排序")
             self.enabled = False
         except Exception as e:
             logger.error(f"重排序模型加载失败: {e}")
@@ -115,36 +114,22 @@ class Reranker:
             return self._convert_results(results)[:top_k]
 
         try:
-            import torch
-
             # 准备输入
             pairs = [(query, r.full_text or r.content) for r in results]
 
-            # 批量编码
-            inputs = self._tokenizer(
-                pairs,
-                padding=True,
-                truncation=True,
-                max_length=512,
-                return_tensors="pt"
-            )
-
-            device = next(self._model.parameters()).device
-            inputs = {k: v.to(device) for k, v in inputs.items()}
-
-            # 推理
-            with torch.no_grad():
-                outputs = self._model(**inputs)
-                scores = outputs.logits.squeeze(-1).cpu().tolist()
-
-            # 如果是单个结果，确保scores是列表
-            if isinstance(scores, float):
+            # CrossEncoder.predict 直接返回每对的原始相关性分（list[float]）
+            scores = self._model.predict(pairs, batch_size=32, show_progress_bar=False)
+            if isinstance(scores, (int, float)):
                 scores = [scores]
+            else:
+                scores = [float(s) for s in scores]
 
-            # 构建结果
+            # 构建结果（CrossEncoder 输出即相关性分，不再做错误的 sigmoid；
+            # 仅对绝对量级做 1/(1+e^-s) 的单调映射到 0-1 用于展示/阈值，
+            # 排序完全由原始分决定，不改变相对顺序）
             rerank_results = []
             for i, (result, rerank_score) in enumerate(zip(results, scores)):
-                # 归一化分数到0-1
+                # 归一化分数到0-1（单调 sigmoid，保留排序）
                 normalized_score = 1 / (1 + pow(2.718, -rerank_score))
 
                 if normalized_score >= self.threshold:

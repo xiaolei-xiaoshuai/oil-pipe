@@ -133,6 +133,10 @@ def build_communities(builder: Any) -> List[Community]:
             etype = str(graph.get_edge_data(u, v, default={}).get("type", ""))
             relations.append({"src": u, "dst": v, "type": etype})
         summary = _summarize_community(graph, node_ids)
+        # LLM 摘要（可选）：仅在开关开启且调用成功时替换，失败保留规则摘要。
+        llm_summary = _summarize_community_llm(graph, node_ids, summary)
+        if llm_summary:
+            summary = llm_summary
         source_docs = _collect_source_docs(graph, node_ids)
         communities.append(
             Community(
@@ -234,6 +238,41 @@ def _summarize_community(graph, node_ids: List[str]) -> str:
     header = f"社区：{len(node_ids)} 个实体"
     body = "，".join(parts) if parts else "（未分类实体）"
     return f"{header} — {body}"
+
+
+def _summarize_community_llm(graph, node_ids: List[str], rule_summary: str) -> Optional[str]:
+    """用 LLM 把规则摘要改写为更可读的社区摘要；失败返回 None（降级规则摘要）。"""
+    try:
+        from src.config import settings
+
+        if not getattr(settings, "RAG_GRAPH_COMMUNITY_LLM_SUMMARY", False):
+            return None
+
+        names = [str(graph.nodes[n].get("name") or n) for n in node_ids[:40]]
+        prompt = (
+            "你是输油管道知识图谱的摘要生成器。把下面的规则摘要改写成一段连贯、"
+            "可检索的中文社区描述（150字以内），保留实体名、因果关系和标准编号。"
+            "严格保持原文的因果方向：规则摘要里的箭头 A→B 表示 A 导致/引发 B，"
+            "不可颠倒成 B 导致 A。不要臆造原文没有的信息，只输出摘要文本。\n\n"
+            f"规则摘要：{rule_summary}\n\n实体列表：{'、'.join(names)}\n\n摘要："
+        )
+        from langchain_core.output_parsers import StrOutputParser
+        from langchain_core.prompts import ChatPromptTemplate
+        from langchain_openai import ChatOpenAI
+
+        llm = ChatOpenAI(
+            api_key=settings.OPENAI_API_KEY,
+            base_url=settings.OPENAI_API_BASE,
+            model=settings.LLM_MODEL,
+            temperature=0,
+            max_tokens=512,
+        )
+        chain = ChatPromptTemplate.from_template("{prompt}") | llm | StrOutputParser()
+        text = str(chain.invoke({"prompt": prompt}) or "").strip()
+        return text or None
+    except Exception as exc:  # noqa: BLE001 - LLM 不可用时降级规则摘要
+        logger.debug("社区 LLM 摘要失败，降级规则摘要: {}", exc)
+        return None
 
 
 def _collect_source_docs(graph, node_ids: List[str]) -> set:

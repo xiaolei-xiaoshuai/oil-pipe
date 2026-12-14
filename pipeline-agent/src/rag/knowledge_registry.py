@@ -42,6 +42,18 @@ class KnowledgeBaseRegistry:
         self._sparse_refresh_thread: Optional[threading.Thread] = None
         self._sparse_refresh_pending = False
 
+        # A2/A3 入库前 LLM 抽取 + 专家图蒸馏 hook：定义过但从未注册，
+        # 导致 RAG_LLM_EXTRACT / RAG_DISTILL_EXPERT_GRAPH 成为死开关。
+        # 这里在开关启用时完成注册（幂等），关闭时不挂 hook。
+        _settings = get_settings()
+        if _settings.RAG_LLM_EXTRACT or _settings.RAG_DISTILL_EXPERT_GRAPH:
+            try:
+                from .knowledge_ingest import register_ingest_llm_extract_hook
+
+                register_ingest_llm_extract_hook()
+            except Exception as exc:  # noqa: BLE001 - hook 失败不应阻断知识库初始化
+                logger.warning("注册入库 LLM 抽取 hook 失败（降级跳过）: {}", exc)
+
     def get_baseline(self) -> dict[str, Any]:
         """Return the resolved stage-0 baseline as JSON-serializable data."""
 

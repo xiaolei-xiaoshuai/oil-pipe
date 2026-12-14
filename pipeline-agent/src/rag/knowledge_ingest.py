@@ -53,7 +53,7 @@ def _ensure_hitl_imports() -> None:
         # 直接加载 hitl.py 文件，绕过 workflows/__init__.py
         hitl_mod = sys.modules.get("src.workflows.hitl")
         if hitl_mod is None or not hasattr(hitl_mod, "HITLRequest"):
-            pkg_dir = pathlib.Path(__file__).resolve().parent.parent.parent
+            pkg_dir = pathlib.Path(__file__).resolve().parent.parent  # src/
             hitl_path = pkg_dir / "workflows" / "hitl.py"
             spec = importlib.util.spec_from_file_location(
                 "src.workflows.hitl", str(hitl_path), submodule_search_locations=[],

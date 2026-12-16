@@ -129,9 +129,22 @@ class Settings(BaseSettings):
     JAVA_REQUEST_TIMEOUT: int = Field(default=30)
 
     # ===== Workflow 持久化配置 =====
-    CHECKPOINT_BACKEND: Literal["memory", "redis"] = Field(default="memory")
-    CHECKPOINT_REDIS_URL: str = Field(default="redis://localhost:6379/1")
-    CHECKPOINT_PENDING_TTL_SECONDS: int = Field(default=1800)
+    CHECKPOINT_BACKEND: Literal["memory", "redis"] = Field(
+        default="memory",
+        description="checkpoint 后端：memory=进程内（本地开发）；redis=持久化（生产，重启可恢复）",
+    )
+    CHECKPOINT_REDIS_URL: str = Field(
+        default="redis://localhost:6379/1",
+        description="checkpointer 专用 Redis URL（与主 Redis 分离，避免 checkpoint TTL 污染会话 key）",
+    )
+    CHECKPOINT_PENDING_TTL_SECONDS: int = Field(
+        default=1800,
+        description="checkpoint key 的 Redis TTL（秒）；超期后该线程的历史 checkpoint 被清除",
+    )
+    CHECKPOINT_MAX_HISTORY: int = Field(
+        default=200,
+        description="每个线程保留的最大 checkpoint 数量；超出后自动裁剪最旧的",
+    )
 
     # ===== Agent 配置 =====
     AGENT_MAX_ITERATIONS: int = Field(default=10)

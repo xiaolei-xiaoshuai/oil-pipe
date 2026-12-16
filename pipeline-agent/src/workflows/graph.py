@@ -17,7 +17,6 @@ from langchain_core.messages import SystemMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
-from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import MessagesState, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.types import Command
@@ -26,6 +25,7 @@ from src.agents.knowledge_agent import get_knowledge_agent
 from src.config import settings
 from src.mcp import ensure_builtin_mcp_servers_sync
 from src.skills import get_skill_runtime
+from src.workflows.checkpointer import get_checkpointer
 from src.tool_search import get_tool_search_engine
 from src.tools.mcp_langchain_adapter import get_mcp_langchain_tools
 from src.tools.agent_tools import (
@@ -351,7 +351,7 @@ def create_react_graph() -> StateGraph:
 class AgentWorkflow:
     def __init__(self):
         self.graph = create_react_graph()
-        self.checkpointer = MemorySaver()
+        self.checkpointer = get_checkpointer()
         self.app = self.graph.compile(checkpointer=self.checkpointer)
 
     def invoke(

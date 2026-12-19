@@ -52,6 +52,15 @@ class CheckpointHistoryResponse(BaseModel):
 class RollbackRequest(BaseModel):
     checkpoint_id: str
     values: Optional[Dict[str, Any]] = None
+    as_node: Optional[str] = Field(
+        default=None,
+        description=(
+            "可选：把本次状态更新视为某个节点的输出，决定从哪个节点之后继续执行。"
+            "不传则由 LangGraph 根据 checkpoint 历史自动推断（推荐）——"
+            "这样 next 会指向原节点的后继，实现真正的『从回退点继续』。"
+            "传 '__input__' 会让图从头重跑，只在想完全重跑时才用。"
+        ),
+    )
     description: Optional[str] = None
 
 
@@ -60,6 +69,7 @@ class RollbackResponse(BaseModel):
     source_checkpoint_id: str
     fork_checkpoint_id: str
     description: Optional[str]
+    next_nodes: List[str] = Field(default_factory=list)
     resumed: bool = False
 
 
@@ -178,13 +188,22 @@ async def rollback_to_checkpoint(
     }
 
     try:
-        # update_state 创建新 fork checkpoint
+        # update_state 创建新 fork checkpoint。
+        # 不传 as_node → LangGraph 从 checkpoint 历史自动推断，
+        # fork 的 next 指向原节点后继（真正的"从回退点继续"）；
+        # 传 as_node → 把更新视为该节点的输出，可控但需调用方了解语义。
+        update_kwargs: Dict[str, Any] = {}
+        if request.as_node:
+            update_kwargs["as_node"] = request.as_node
         new_config = app.update_state(
             config,
             request.values or {},
-            as_node="__input__",
+            **update_kwargs,
         )
         fork_checkpoint_id = new_config["configurable"]["checkpoint_id"]
+        # 从 fork checkpoint 读出下一步节点，告诉前端恢复时从哪继续
+        fork_state = app.get_state(new_config)
+        next_nodes = list(fork_state.next) if fork_state and fork_state.next else []
     except Exception as exc:  # noqa: BLE001
         logger.error("rollback update_state failed: {}", exc)
         raise HTTPException(status_code=500, detail=str(exc))
@@ -194,6 +213,7 @@ async def rollback_to_checkpoint(
         source_checkpoint_id=request.checkpoint_id,
         fork_checkpoint_id=fork_checkpoint_id,
         description=request.description,
+        next_nodes=next_nodes,
     )
 
 

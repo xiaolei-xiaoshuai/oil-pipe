@@ -165,6 +165,26 @@ class RedisSaver(BaseCheckpointSaver[str]):
         """decode_responses=True 时 raw 是 str；保险起见也处理 bytes。"""
         return raw.decode("utf-8") if isinstance(raw, bytes) else raw
 
+    # ── 删除辅助 ───────────────────────────────────────────────
+
+    def _delete_checkpoint_keys(self, thread: str, ns: str, ckpt_id: str) -> None:
+        """删除一个 checkpoint 的全部 key（本体 + writes + blobs）。
+
+        blob key 里带 channel version，必须从 checkpoint 的 channel_versions
+        里读出才能精确删除——否则 max_history 裁剪 / delete_thread 后
+        checkpoint:blob:* 会永久残留（内存泄漏）。
+        """
+        raw = self._redis.get(self._k_ckpt(thread, ns, ckpt_id))
+        if raw is not None:
+            try:
+                cp, _, _ = self._deserialize_ckpt(self._to_str(raw))
+                for ch, ver in cp.get("channel_versions", {}).items():
+                    self._redis.delete(self._k_blob(thread, ns, ch, ver))
+            except Exception:  # noqa: BLE001 - 坏数据不阻断清理
+                pass
+        self._redis.delete(self._k_ckpt(thread, ns, ckpt_id))
+        self._redis.delete(self._k_writes(thread, ns, ckpt_id))
+
     # ── 核心方法实现 ─────────────────────────────────────────────
 
     def get_tuple(self, config: RunnableConfig) -> Optional[CheckpointTuple]:
@@ -311,12 +331,6 @@ class RedisSaver(BaseCheckpointSaver[str]):
             else:
                 pipe.set(blob_key, _EMPTY_BLOB, ex=self._pending_ttl)
 
-        # 索引：追加到 list 尾部（最新在尾部）
-        idx_key = self._k_idx(thread, ns)
-        pipe.rpush(idx_key, ckpt_id)
-        # 裁剪超出 max_history 的旧 checkpoint（list 头部最旧）
-        pipe.ltrim(idx_key, -(self._max_history), -1)
-
         # 线程级 meta（记录该线程有哪些 namespace）
         meta_key = self._k_meta(thread)
         meta_raw = self._redis.get(meta_key)
@@ -327,7 +341,18 @@ class RedisSaver(BaseCheckpointSaver[str]):
             namespaces.append(ns)
             pipe.set(meta_key, json.dumps(namespaces))
 
+        # 索引：追加到 list 尾部（最新在尾部）
+        idx_key = self._k_idx(thread, ns)
+        pipe.rpush(idx_key, ckpt_id)
         pipe.execute()
+
+        # 裁剪超出 max_history 的旧 checkpoint（list 头部最旧）。
+        # 必须删除被裁剪 checkpoint 的本体/writes/blob，否则 blob 永久残留。
+        all_ids = self._redis.lrange(idx_key, 0, -1)
+        if len(all_ids) > self._max_history:
+            for old_id in all_ids[: len(all_ids) - self._max_history]:
+                self._delete_checkpoint_keys(thread, ns, self._to_str(old_id))
+            self._redis.ltrim(idx_key, -(self._max_history), -1)
 
         return {
             "configurable": {
@@ -376,9 +401,7 @@ class RedisSaver(BaseCheckpointSaver[str]):
             idx_key = self._k_idx(thread_id, ns)
             ids = self._redis.lrange(idx_key, 0, -1)
             for ckpt_id in ids:
-                ckpt_str = self._to_str(ckpt_id)
-                self._redis.delete(self._k_ckpt(thread_id, ns, ckpt_str))
-                self._redis.delete(self._k_writes(thread_id, ns, ckpt_str))
+                self._delete_checkpoint_keys(thread_id, ns, self._to_str(ckpt_id))
             self._redis.delete(idx_key)
         self._redis.delete(self._k_meta(thread_id))
 
@@ -436,6 +459,25 @@ class RedisSaver(BaseCheckpointSaver[str]):
 # ═══════════════════════════════════════════════════════════════
 
 _checkpointer_instance: Optional[BaseCheckpointSaver] = None
+_checkpoint_redis_client: Optional[Any] = None
+
+
+def get_checkpoint_redis_client() -> Any:
+    """返回 checkpoint 专用 Redis 客户端（CHECKPOINT_REDIS_URL，独立池 max 100）。
+
+    与业务 Redis（get_redis()，db 0，共享池 max 20）分离：
+    - 避免高并发下连接池耗尽
+    - request_id→thread_id 映射与 checkpoint 写同一个 Redis，重启后一致可读
+    """
+    global _checkpoint_redis_client
+    if _checkpoint_redis_client is None:
+        import redis as redis_lib
+
+        url = getattr(settings, "CHECKPOINT_REDIS_URL", "") or settings.REDIS_URL
+        _checkpoint_redis_client = redis_lib.Redis.from_url(
+            url, max_connections=100, decode_responses=True
+        )
+    return _checkpoint_redis_client
 
 
 def get_checkpointer() -> BaseCheckpointSaver:
@@ -453,7 +495,13 @@ def get_checkpointer() -> BaseCheckpointSaver:
 
     if backend == "redis":
         try:
-            redis_client = get_redis()
+            # 用 CHECKPOINT_REDIS_URL（与业务 Redis 分离）创建独立连接池，
+            # max_connections=100 避免高并发下 MaxConnectionsError。
+            # 之前用 get_redis() 共享池（max 20）且忽略 CHECKPOINT_REDIS_URL，
+            # 导致：① 配置空转 ② 多线程压测连接池耗尽。
+            redis_client = get_checkpoint_redis_client()
+            # 探活：连接失败立即降级
+            redis_client.ping()
             pending_ttl = getattr(settings, "CHECKPOINT_PENDING_TTL_SECONDS", 1800)
             max_history = getattr(settings, "CHECKPOINT_MAX_HISTORY", 200)
             _checkpointer_instance = RedisSaver(
@@ -462,7 +510,7 @@ def get_checkpointer() -> BaseCheckpointSaver:
                 max_history=max_history,
             )
             logger.info(
-                "Checkpointer: Redis backend initialized (ttl={}s, max_history={})",
+                "Checkpointer: Redis backend initialized (ttl={}s, max_history={}, pool=100)",
                 pending_ttl,
                 max_history,
             )

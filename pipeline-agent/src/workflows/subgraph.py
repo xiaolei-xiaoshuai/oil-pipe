@@ -17,7 +17,7 @@ from src.models.state import AgentState, create_initial_state
 from src.observability import create_tracer
 from src.utils import generate_session_id, generate_trace_id, logger
 
-from .checkpointer import get_checkpointer
+from .checkpointer import get_checkpoint_redis_client, get_checkpointer
 
 # request_id → thread_id 持久化映射（Redis），支持跨进程 / 重启后恢复
 _THREAD_MAP_PREFIX = "subgraph:thread_map:"
@@ -29,12 +29,10 @@ def _redis_thread_map_key(request_id: str) -> str:
 
 
 def _persist_thread_mapping(request_id: str, thread_id: str) -> None:
-    """把 request_id → thread_id 映射写入 Redis，供重启 / 多 worker 后回退查找。"""
+    """把 request_id → thread_id 映射写入 checkpoint 专用 Redis（与 checkpoint 同库），
+    供重启 / 多 worker 后回退查找。"""
     try:
-        from src.config import get_redis
-
-        redis_client = get_redis()
-        redis_client.setex(
+        get_checkpoint_redis_client().setex(
             _redis_thread_map_key(request_id),
             _THREAD_MAP_TTL_SECONDS,
             thread_id,
@@ -55,12 +53,9 @@ def _lookup_thread_mapping(request_id: str) -> Optional[str]:
             in_memory = _thread_mapping.get(request_id)
         if in_memory:
             return in_memory
-    # Redis 回退
+    # Redis 回退（checkpoint 专用库）
     try:
-        from src.config import get_redis
-
-        redis_client = get_redis()
-        raw = redis_client.get(_redis_thread_map_key(request_id))
+        raw = get_checkpoint_redis_client().get(_redis_thread_map_key(request_id))
         if raw:
             return raw.decode("utf-8") if isinstance(raw, bytes) else raw
     except Exception as exc:  # noqa: BLE001
@@ -74,9 +69,7 @@ def _remove_thread_mapping(request_id: str) -> None:
     with _thread_mapping_lock:
         _thread_mapping.pop(request_id, None)
     try:
-        from src.config import get_redis
-
-        get_redis().delete(_redis_thread_map_key(request_id))
+        get_checkpoint_redis_client().delete(_redis_thread_map_key(request_id))
     except Exception:  # noqa: BLE001
         pass
 

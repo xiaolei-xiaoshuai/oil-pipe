@@ -414,3 +414,21 @@ for checkpoint in get_state_history(config):
 | 新增 | `scripts/verify_checkpoint_e2e.py` | 真实 LLM 端到端验证 |
 | 新增 | `scripts/verify_checkpoint_stress.py` | Redis 并发压测 |
 | 新增 | `scripts/verify_subgraph_hitl_e2e.py` | 子图 HITL 端到端验证 |
+
+---
+
+## 九、2026-12-19 补文档：README 收录 Checkpoint 机制
+
+**背景**：Checkpoint 机制已实现并全部验证通过，但项目 README（根目录 `README.md` 仅一行 `# oil-pipe`，`pipeline-agent/` 无 README）完全没有相关文档，其他人接手看不到这套能力。用户要求：没写就写进 README，然后 push。
+
+**做了什么**：
+- 新建 `pipeline-agent/README.md`，收录完整 Checkpoint 机制：架构分层、Redis key 结构、双轨工厂、四项能力（状态持久化/断点续跑/状态回退/工具调用记录）、HITL 跨进程恢复、API 端点、代码地图、验证脚本、踩坑记录。
+- 更新根目录 `README.md`：从一行标题扩成项目总览入口，链接到 pipeline-agent README 和各执行记录。
+
+**根因/理由**：文档是能力的一部分。代码实现了但没人知道 = 等于没做。尤其是"怎么恢复/怎么回退"这类操作，不写清楚下次还得重新读代码。
+
+**改动文件**：
+- 新增 `pipeline-agent/README.md`
+- 修改 `README.md`（根目录）
+
+**验证**：文档为纯 Markdown，无代码逻辑，人工核对内容与实际代码一致（Redis key 结构、API 路径、验证脚本名均来自真实代码）。

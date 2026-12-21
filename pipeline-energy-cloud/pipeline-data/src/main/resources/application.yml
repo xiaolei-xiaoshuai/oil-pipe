@@ -4,6 +4,19 @@ server:
 spring:
   application:
     name: pipeline-data
+  data:
+    redis:
+      host: ${PIPELINE_REDIS_HOST:127.0.0.1}
+      port: ${PIPELINE_REDIS_PORT:6379}
+      password: ${PIPELINE_REDIS_PASSWORD:}
+      database: 0
+      timeout: 10s
+      lettuce:
+        pool:
+          min-idle: 0
+          max-idle: 8
+          max-active: 8
+          max-wait: -1ms
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${PIPELINE_DB_HOST:127.0.0.1}:${PIPELINE_DB_PORT:3306}/pipeline_cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
@@ -34,6 +47,18 @@ mybatis-plus:
 logging:
   level:
     com.pipeline.data: DEBUG
+
+sa-token:
+  token-name: satoken
+  timeout: 2592000
+  activity-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+  is-read-cookie: false
+  is-read-body: false
+  is-log: false
 
 knowledge:
   document:

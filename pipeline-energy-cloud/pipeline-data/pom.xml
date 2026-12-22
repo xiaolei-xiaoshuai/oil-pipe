@@ -29,7 +29,7 @@
         </dependency>
 
         <dependency>
-            <groupId>com.pipeline.energy</groupId>
+            <groupId>com.pipeline</groupId>
             <artifactId>pipeline-common</artifactId>
             <version>${project.version}</version>
         </dependency>

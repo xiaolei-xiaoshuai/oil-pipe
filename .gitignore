@@ -84,3 +84,10 @@ _db_backups/
 .omo/
 pipeline-agent/.test-env/
 pipeline-agent/milvus_lite_data/
+
+# 运行时产物 / 备份 / 回收站（2026-12-28 清理后补入）
+*.rdb
+logs-2026-*/
+pipeline-agent/trash-clean-*/
+pipeline-agent/eval_tmp/
+pipeline-agent/milvus_lite_data_backup_*/

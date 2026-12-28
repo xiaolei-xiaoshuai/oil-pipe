@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Card,
+  Checkbox,
   Col,
   Form,
   Input,
@@ -38,6 +39,7 @@ import type {
   KnowledgeDocumentSummary,
   KnowledgeGraphQueryPayload,
   KnowledgeSearchItem,
+  RetrievalOptions,
 } from '../../types/agent';
 
 const { Text } = Typography;
@@ -79,6 +81,26 @@ const KANBAN_COLUMNS: { key: string; label: string; color: string }[] = [
   { key: 'standard', label: '规范 standard', color: 'lime' },
   { key: 'parameter', label: '参数 parameter', color: 'cyan' },
 ];
+
+/** 6 个检索优化勾选项（与后端 src/rag/retrieval_options.py 一一对应） */
+const RETRIEVAL_OPTION_ITEMS: { key: keyof RetrievalOptions; label: string }[] = [
+  { key: 'rerank', label: '强重排' },
+  { key: 'graph', label: '图 RAG' },
+  { key: 'refine', label: '在线补全' },
+  { key: 'multi', label: '多路查询' },
+  { key: 'decompose', label: '问题分解' },
+  { key: 'hyde', label: 'HyDE' },
+];
+
+/** 当前 .env 生产默认值（未传 retrieval_options 时后端按此执行） */
+const DEFAULT_RETRIEVAL_OPTIONS: Required<RetrievalOptions> = {
+  rerank: true,
+  graph: true,
+  refine: true,
+  multi: false,
+  decompose: false,
+  hyde: false,
+};
 
 const QUERY_TYPE_OPTIONS = [
   { label: '自动判定', value: '' },
@@ -354,20 +376,48 @@ export default function KnowledgeBase() {
     }
   };
 
+  // ============ 检索优化勾选项（用户自选 / 模型推荐共用） ============
+  // null = 未显式选择，透传时不带 retrieval_options，后端行为与 .env 完全一致
+  const [selectedOptions, setSelectedOptions] = useState<Required<RetrievalOptions> | null>(null);
+  const [recommendedOptions, setRecommendedOptions] = useState<Required<RetrievalOptions> | null>(null);
+
+  const effectiveOptions = (): Required<RetrievalOptions> => ({
+    ...DEFAULT_RETRIEVAL_OPTIONS,
+    ...(selectedOptions ?? {}),
+  });
+
+  const toggleOption = (key: keyof RetrievalOptions, checked: boolean) => {
+    setSelectedOptions({ ...effectiveOptions(), [key]: checked });
+  };
+
+  const renderOptionCheckboxes = () => (
+    <Space wrap size={[14, 6]}>
+      {RETRIEVAL_OPTION_ITEMS.map((item) => (
+        <Checkbox
+          key={item.key}
+          checked={effectiveOptions()[item.key]}
+          onChange={(e) => toggleOption(item.key, e.target.checked)}
+        >
+          {item.label}
+        </Checkbox>
+      ))}
+    </Space>
+  );
+
   // ============ 多路检索 ============
   const [searchQuery, setSearchQuery] = useState('');
   const [searchTopK, setSearchTopK] = useState(3);
   const [searchResults, setSearchResults] = useState<KnowledgeSearchItem[]>([]);
   const [searching, setSearching] = useState(false);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) {
-      message.warning('请输入检索内容');
-      return;
-    }
+  const runSearchWithOptions = async (query: string, options?: Required<RetrievalOptions> | null) => {
     setSearching(true);
     try {
-      const result = await agentApi.searchKnowledge({ query: searchQuery.trim(), topK: searchTopK });
+      const result = await agentApi.searchKnowledge({
+        query,
+        topK: searchTopK,
+        ...(options ? { retrievalOptions: options } : {}),
+      });
       setSearchResults(result.results ?? []);
       if ((result.results ?? []).length === 0) {
         message.info('未检索到相关内容');
@@ -377,6 +427,14 @@ export default function KnowledgeBase() {
     } finally {
       setSearching(false);
     }
+  };
+
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) {
+      message.warning('请输入检索内容');
+      return;
+    }
+    await runSearchWithOptions(searchQuery.trim(), selectedOptions);
   };
 
   // ============ ③ 对话自动路由 ============
@@ -394,6 +452,14 @@ export default function KnowledgeBase() {
     try {
       const result = await agentApi.autoRouteKnowledge({ question: autoRouteQuestion.trim() });
       setAutoRouteResult(result);
+      if (result.recommended_options) {
+        const merged: Required<RetrievalOptions> = {
+          ...DEFAULT_RETRIEVAL_OPTIONS,
+          ...result.recommended_options,
+        };
+        setRecommendedOptions(merged);
+        setSelectedOptions(merged);
+      }
       if (result.route === 'fault_cause' || result.route === 'equipment_chain') {
         // 判为图查询 → 回填 ① 并联动图谱
         setGraphQuery(autoRouteQuestion.trim());
@@ -752,6 +818,33 @@ export default function KnowledgeBase() {
                     </Tag>
                     <Text type="secondary">{autoRouteResult.reason}</Text>
                   </Space>
+                  {autoRouteResult.option_reason && (
+                    <Text type="secondary">推荐优化项：{autoRouteResult.option_reason}</Text>
+                  )}
+                  <div>
+                    <Text strong style={{ display: 'block', marginBottom: 6 }}>
+                      检索优化清单（模型推荐 · 可自行改选）
+                    </Text>
+                    {renderOptionCheckboxes()}
+                    <Space style={{ marginTop: 10 }}>
+                      <Button
+                        size="small"
+                        disabled={!recommendedOptions}
+                        onClick={() => recommendedOptions && setSelectedOptions(recommendedOptions)}
+                      >
+                        恢复推荐
+                      </Button>
+                      <Button
+                        size="small"
+                        type="primary"
+                        icon={<SearchOutlined />}
+                        loading={searching}
+                        onClick={() => void runSearchWithOptions(autoRouteQuestion.trim(), effectiveOptions())}
+                      >
+                        按确认清单检索
+                      </Button>
+                    </Space>
+                  </div>
                   {(autoRouteResult.route === 'fault_cause' ||
                     autoRouteResult.route === 'equipment_chain') && (
                     <Text type="success">已转入 ① 图谱查询（看板视图联动因果链节点）</Text>
@@ -775,6 +868,12 @@ export default function KnowledgeBase() {
         {/* 多路检索（B1/B2/B3） */}
         <Card title="多路检索（B1 扩召回 / B2 分解 / B3 HyDE）">
           <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <div>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>
+                用户自选优化项（与 ③ 共用勾选，未改动时沿用 .env 默认）
+              </Text>
+              {renderOptionCheckboxes()}
+            </div>
             <Space wrap>
               <Input
                 placeholder="例如:管道输送阻力偏大怎么办"

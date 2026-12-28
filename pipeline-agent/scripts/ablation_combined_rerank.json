@@ -1,0 +1,143 @@
+{
+  "name": "combined",
+  "recall": 0.9642857142857143,
+  "precision": 0.5857142857142856,
+  "f1": 0.728768926925609,
+  "avg_latency": 25.114460366112844,
+  "max_latency": 41.66161894798279,
+  "errors": 0,
+  "per_sample": [
+    {
+      "id": "G-E1",
+      "recall": 1.0,
+      "precision": 0.333,
+      "top5": [
+        "2b37f768c840",
+        "93a4535a292e",
+        "465e9dd71e50"
+      ]
+    },
+    {
+      "id": "G-E2",
+      "recall": 1.0,
+      "precision": 0.333,
+      "top5": [
+        "04430bda72fa",
+        "465e9dd71e50",
+        "1c5ae7d0a475"
+      ]
+    },
+    {
+      "id": "G-E3",
+      "recall": 1.0,
+      "precision": 0.25,
+      "top5": [
+        "f10556fa8a41",
+        "93a4535a292e",
+        "465e9dd71e50",
+        "5c351266e819"
+      ]
+    },
+    {
+      "id": "G-E4",
+      "recall": 1.0,
+      "precision": 0.25,
+      "top5": [
+        "1c5ae7d0a475",
+        "93a4535a292e",
+        "465e9dd71e50",
+        "3dbf2173b74a"
+      ]
+    },
+    {
+      "id": "G-E5",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top5": [
+        "56b057bf88c6"
+      ]
+    },
+    {
+      "id": "G-E6",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top5": [
+        "bc8ddc028bf4",
+        "20b77ddfc180"
+      ]
+    },
+    {
+      "id": "G-E7",
+      "recall": 0.5,
+      "precision": 0.5,
+      "top5": [
+        "93a4535a292e",
+        "c388140d9d07"
+      ]
+    },
+    {
+      "id": "OPS-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top5": [
+        "02b2c1119dd7"
+      ]
+    },
+    {
+      "id": "OPS-2",
+      "recall": 1.0,
+      "precision": 0.2,
+      "top5": [
+        "1c5ae7d0a475",
+        "7d79437de1c1",
+        "42fd07518c87",
+        "3dbf2173b74a",
+        "a5aec2d72c8f"
+      ]
+    },
+    {
+      "id": "FML-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top5": [
+        "228841109a14",
+        "a5aec2d72c8f"
+      ]
+    },
+    {
+      "id": "FML-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top5": [
+        "228841109a14"
+      ]
+    },
+    {
+      "id": "STD-1",
+      "recall": 1.0,
+      "precision": 0.333,
+      "top5": [
+        "c388140d9d07",
+        "3dbf2173b74a",
+        "465e9dd71e50"
+      ]
+    },
+    {
+      "id": "CASE-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top5": [
+        "a5aec2d72c8f",
+        "f58cedd31e16"
+      ]
+    },
+    {
+      "id": "CASE-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top5": [
+        "f58cedd31e16"
+      ]
+    }
+  ]
+}

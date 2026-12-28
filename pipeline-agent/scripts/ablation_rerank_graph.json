@@ -1,0 +1,287 @@
+{
+  "name": "rerank_graph",
+  "config": {
+    "RAG_MULTI_QUERY": false,
+    "RAG_DECOMPOSE": false,
+    "RAG_HYDE": false,
+    "RAG_GRAPH_COMMUNITY": true,
+    "RAG_GRAPH_EDGE_VECTORS": true,
+    "RAG_USE_RERANKING": true,
+    "RAG_MAX_DOCS_IN_CONTEXT": 5
+  },
+  "recall": 1.0,
+  "precision": 0.5952380952380951,
+  "f1": 0.7462686567164178,
+  "avg_latency": 11.169258986200605,
+  "max_latency": 19.00046992301941,
+  "errors": 0,
+  "per_sample": [
+    {
+      "sample_id": "G-E1",
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "latency": 5.402597188949585
+    },
+    {
+      "sample_id": "G-E2",
+      "recall": 1.0,
+      "precision": 0.25,
+      "latency": 9.649819135665894
+    },
+    {
+      "sample_id": "G-E3",
+      "recall": 1.0,
+      "precision": 0.25,
+      "latency": 9.405736923217773
+    },
+    {
+      "sample_id": "G-E4",
+      "recall": 1.0,
+      "precision": 0.25,
+      "latency": 16.02954387664795
+    },
+    {
+      "sample_id": "G-E5",
+      "recall": 1.0,
+      "precision": 1.0,
+      "latency": 16.25173807144165
+    },
+    {
+      "sample_id": "G-E6",
+      "recall": 1.0,
+      "precision": 1.0,
+      "latency": 15.38056206703186
+    },
+    {
+      "sample_id": "G-E7",
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "latency": 9.590008020401001
+    },
+    {
+      "sample_id": "OPS-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "latency": 6.698240041732788
+    },
+    {
+      "sample_id": "OPS-2",
+      "recall": 1.0,
+      "precision": 0.25,
+      "latency": 9.396548748016357
+    },
+    {
+      "sample_id": "FML-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "latency": 4.3488569259643555
+    },
+    {
+      "sample_id": "FML-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "latency": 7.308282136917114
+    },
+    {
+      "sample_id": "STD-1",
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "latency": 10.995044708251953
+    },
+    {
+      "sample_id": "CASE-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "latency": 19.00046992301941
+    },
+    {
+      "sample_id": "CASE-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "latency": 16.91217803955078
+    }
+  ],
+  "causal_traces": {
+    "G-E1": {
+      "query": "离心泵机械密封泄漏、端面烧蚀发亮该怎么处理？",
+      "top5": [
+        {
+          "doc_id": "2b37f768c840",
+          "doc_title": "离心泵机械密封泄漏处置规程（G-E1）",
+          "source": "knowledge_base/cases/G-E1-机封泄漏端面烧蚀处置-20261011120000000001.md",
+          "category": "cases",
+          "score": 0.731
+        },
+        {
+          "doc_id": "93a4535a292e",
+          "doc_title": "G-E7-年度检修报告",
+          "source": "distill",
+          "category": "cases",
+          "score": 0.7307
+        },
+        {
+          "doc_id": "465e9dd71e50",
+          "doc_title": "某输油管道 2025 年度检修运行分析报告",
+          "source": "knowledge_base/cases/G-E7-年度检修报告-202610110000000003.md",
+          "category": "cases",
+          "score": 0.7307
+        }
+      ],
+      "graph_items": [],
+      "graph_results_count": 0,
+      "planned_routes": [
+        "hybrid"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "high",
+          "continue_next": false,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        }
+      ]
+    },
+    "G-E4": {
+      "query": "泵站出口压力数小时内持续下降、流量不变，根因是什么、怎么处置？",
+      "top5": [
+        {
+          "doc_id": "1c5ae7d0a475",
+          "doc_title": "泵站出口压力持续下降根因处置规程（G-E4）",
+          "source": "knowledge_base/cases/G-E4-泵站出口压力下降根因处置-20261011120000000004.md",
+          "category": "cases",
+          "score": 0.731
+        },
+        {
+          "doc_id": "93a4535a292e",
+          "doc_title": "G-E7-年度检修报告",
+          "source": "distill",
+          "category": "cases",
+          "score": 0.7308
+        },
+        {
+          "doc_id": "465e9dd71e50",
+          "doc_title": "某输油管道 2025 年度检修运行分析报告",
+          "source": "knowledge_base/cases/G-E7-年度检修报告-202610110000000003.md",
+          "category": "cases",
+          "score": 0.7307
+        },
+        {
+          "doc_id": "3dbf2173b74a",
+          "doc_title": "石油管道运行与操作手册",
+          "source": "手动录入",
+          "category": "operations",
+          "score": 0.7255
+        },
+        {
+          "doc_id": "graph_1",
+          "doc_title": "知识图谱推理结果",
+          "source": "knowledge_graph",
+          "category": "graph",
+          "score": 0.794
+        },
+        {
+          "doc_id": "graph_2",
+          "doc_title": "知识图谱推理结果",
+          "source": "knowledge_graph",
+          "category": "graph",
+          "score": 0.7302
+        },
+        {
+          "doc_id": "graph_3",
+          "doc_title": "知识图谱推理结果",
+          "source": "knowledge_graph",
+          "category": "graph",
+          "score": 0.79
+        }
+      ],
+      "graph_items": [
+        {
+          "doc_id": "graph_1",
+          "source": "knowledge_graph",
+          "preview": "因果边（相似度 0.794）：故障「泵站出口压力持续下降」的处置：更换密封件；关联概念：更换密封件、泵站出口压力持续下降、密封泄漏"
+        },
+        {
+          "doc_id": "graph_2",
+          "source": "knowledge_graph",
+          "preview": "社区摘要（相似度 0.7302）：根据《输油管道工程设计规范》，在监控flow_rate与outlet_pressure时，若出现泵站出口压力持续下降，可能引发泵叶轮磨损，进而导致管道结蜡阻力增大、油品粘度升高及密封泄漏。针对此类问题，可采"
+        },
+        {
+          "doc_id": "graph_3",
+          "source": "knowledge_graph",
+          "preview": "因果边（相似度 0.79）：故障「泵站出口压力持续下降」的处置：加注降凝剂；关联概念：清管作业、加注降凝剂、管道结蜡阻力增大"
+        }
+      ],
+      "graph_results_count": 3,
+      "planned_routes": [
+        "hybrid",
+        "graph"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "medium",
+          "continue_next": true,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        },
+        {
+          "route": "graph",
+          "reason": "问题包含因果/关系/规范等图谱信号",
+          "result_count": 3,
+          "quality_after": "high",
+          "continue_next": false,
+          "details": {
+            "graph_results": 3,
+            "graph_results_total": 3
+          }
+        }
+      ]
+    },
+    "CASE-1": {
+      "query": "长输管道在输量下降后怎么做水力优化和泵组调整？",
+      "top5": [
+        {
+          "doc_id": "a5aec2d72c8f",
+          "doc_title": "管道能耗分析案例",
+          "source": "knowledge_base/cases/case_studies.md",
+          "category": "cases",
+          "score": 0.7287
+        },
+        {
+          "doc_id": "f58cedd31e16",
+          "doc_title": "管道能耗优化案例集",
+          "source": "knowledge_base/cases/energy_optimization_cases.md",
+          "category": "cases",
+          "score": 0.7225
+        }
+      ],
+      "graph_items": [],
+      "graph_results_count": 0,
+      "planned_routes": [
+        "hybrid"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "high",
+          "continue_next": false,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,6 +14,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 from src.config import settings
+from src.rag.milvus_text import utf8_truncate
 from src.utils import logger
 
 
@@ -126,10 +127,12 @@ class CommunityVectorStore:
 
         data = [
             [r["community_id"] for r in rows],
-            [str(r.get("summary", ""))[:65535] for r in rows],
-            [str(r.get("node_ids", "[]"))[:4096] for r in rows],
-            [str(r.get("doc_ids", "[]"))[:4096] for r in rows],
-            [str(r.get("chunk_ids", "[]"))[:8192] for r in rows],
+            # Milvus VARCHAR max_length 按字节计，中文 3 字节/字 → 必须按字节安全截断，
+            # 否则超限导致整批 insert 失败（utf8_truncate 不切断多字节字符）
+            [utf8_truncate(r.get("summary", ""), 65535) for r in rows],
+            [utf8_truncate(r.get("node_ids", "[]"), 4096) for r in rows],
+            [utf8_truncate(r.get("doc_ids", "[]"), 4096) for r in rows],
+            [utf8_truncate(r.get("chunk_ids", "[]"), 8192) for r in rows],
             [r["embedding"] for r in rows],
         ]
         self._collection.insert(data)

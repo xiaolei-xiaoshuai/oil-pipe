@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import time
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Dict, Optional
 
 from fastapi import APIRouter, Body, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
@@ -48,6 +48,11 @@ class SearchRequest(BaseModel):
         default=False,
         description="ENRICH：启用相关性反馈增强（Rocchio 重排）。需 RAG_USE_RELEVANCE_FEEDBACK 开关同开，"
         "且该 query 有历史反馈记录时生效，否则 no-op",
+    )
+    retrieval_options: Optional[Dict[str, bool]] = Field(
+        default=None,
+        description="单次查询级检索优化勾选项（rerank/graph/refine/multi/decompose/hyde）。"
+        "缺省或空 dict 时完全沿用现有 .env 配置，行为不变",
     )
 
 
@@ -346,6 +351,7 @@ def _search_knowledge_sync(request: SearchRequest) -> SearchResponse:
         category_filter=request.category,
         skip_self_rag=False,
         feedback=bool(request.feedback),
+        retrieval_options=request.retrieval_options,
     )
     results = [
         SearchItem(
@@ -381,7 +387,13 @@ def _debug_search_knowledge_sync(request: SearchRequest) -> SearchDebugResponse:
     match_type_lookup = {item.chunk_id: item.match_type for item in hybrid_results}
     reranker = get_reranker()
     rerank_started = time.perf_counter()
-    reranked = reranker.rerank(request.query, hybrid_results, top_k=request.top_k * 2)
+    from src.rag.retrieval_options import normalize_options
+
+    opt_override = normalize_options(request.retrieval_options)
+    rerank_flag = opt_override.get("rerank") if opt_override else None
+    reranked = reranker.rerank(
+        request.query, hybrid_results, top_k=request.top_k * 2, enabled=rerank_flag
+    )
     reranked = pipeline._dedupe_rerank_results(reranked)[:request.top_k]
     rerank_duration_ms = round((time.perf_counter() - rerank_started) * 1000, 2)
 
@@ -404,6 +416,7 @@ def _debug_search_knowledge_sync(request: SearchRequest) -> SearchDebugResponse:
         top_k=request.top_k,
         category_filter=request.category,
         skip_self_rag=False,
+        retrieval_options=request.retrieval_options,
     )
     payload["route_trace"] = rag_response.metadata
     return SearchDebugResponse(**payload)
@@ -645,6 +658,8 @@ class AutoRouteResponse(BaseModel):
     reason: str
     graph: Optional[Any] = None
     sources: Optional[list] = None
+    recommended_options: Optional[Dict[str, bool]] = None
+    option_reason: Optional[str] = None
 
 
 @router.post("/auto-route", response_model=AutoRouteResponse)
@@ -666,6 +681,8 @@ async def auto_route_knowledge(request: AutoRouteRequest):
             reason=out.get("reason", ""),
             graph=out.get("graph"),
             sources=out.get("sources"),
+            recommended_options=out.get("recommended_options"),
+            option_reason=out.get("option_reason"),
         )
     except Exception as exc:  # noqa: BLE001
         logger.error(f"Knowledge auto-route failed: {exc}")

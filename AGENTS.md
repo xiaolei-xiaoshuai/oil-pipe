@@ -85,6 +85,25 @@ Located at `pipeline-energy-cloud/sql/schema.sql`:
 - `t_oil_property` - Oil properties (density, viscosity)
 - `sys_user` - User accounts (default: admin/admin123)
 
+## 修改流程约束（Hermes 执行记录先行）
+
+**任何修改及方案，都必须先写进 Hermes 执行记录，经用户确认后才能动手修复/修改。**
+
+- **执行记录位置**：`/Users/Admin/Desktop/oil-pipe/Hermes执行记录-*.md`（按日期+主题命名，最新一份在仓库根目录）
+- **写什么**：
+  - 背景 / 问题（为什么改）
+  - 做了什么 / 要做什么（改哪些文件、改什么）
+  - 根因 / 理由（大白话讲清楚"为什么之前不好、这次为什么这样改"）
+  - 改了哪些文件（新增 / 修改 / 删除，逐条列）
+  - 验证结果（指标对比、异常数、能否上生产）
+  - 遗留项（还没修的、下阶段优先项）
+- **流程**：
+  1. 发现问题 / 想改方案 → **先写进执行记录**（哪怕只是草稿，标"待确认"）
+  2. 用户看执行记录，确认方向 / 调整方案
+  3. 确认后才动手改代码 / 配置
+  4. 改完把"验证结果"补进同一份执行记录（标"已验证"）
+- **例外**：纯读代码、跑测试、查日志等"不动东西"的操作不需要写；一旦要**改文件 / 改配置 / 改代码**，必须先写执行记录。
+
 ## Code Style
 
 - Java: Follow Alibaba Java Coding Guidelines

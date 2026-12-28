@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List, Optional, Dict, Any
 from dataclasses import dataclass, field
 
+from src.paths import resolve_kb_root
 from src.utils import logger
 from src.models.enums import KnowledgeCategory
 
@@ -36,7 +37,7 @@ class DocumentProcessor:
         Args:
             knowledge_base_path: 知识库根目录
         """
-        self.knowledge_base_path = Path(knowledge_base_path)
+        self.knowledge_base_path = resolve_kb_root(knowledge_base_path)
         self.category_mapping = {
             "standards": KnowledgeCategory.STANDARDS,
             "formulas": KnowledgeCategory.FORMULAS,
@@ -58,6 +59,12 @@ class DocumentProcessor:
             logger.warning(f"知识库目录不存在: {self.knowledge_base_path}")
             return documents
 
+        # 内容指纹去重：同一内容以不同文件名双份入库（CX-026 现场双胞胎文档）会
+        # 各占一路召回、挤占 top-5 名额。按归一化内容的 md5 指纹跳过后加载的重复件，
+        # 保留先加载的那份（doc_id 仍按路径生成，不破坏既有引用）。
+        seen_fingerprints: Dict[str, str] = {}
+        skipped_duplicates = 0
+
         for category_dir in self.knowledge_base_path.iterdir():
             if category_dir.is_dir():
                 category_name = category_dir.name
@@ -68,12 +75,28 @@ class DocumentProcessor:
                         try:
                             doc = self._load_document(file_path, category)
                             if doc:
+                                fingerprint = self._content_fingerprint(doc.content)
+                                first_path = seen_fingerprints.get(fingerprint)
+                                if first_path is not None:
+                                    skipped_duplicates += 1
+                                    logger.warning(
+                                        f"内容重复文档已跳过: {file_path}"
+                                        f"（与已加载的 {first_path} 内容相同，doc_id={doc.doc_id}）"
+                                    )
+                                    continue
+                                seen_fingerprints[fingerprint] = str(file_path)
                                 documents.append(doc)
                                 logger.info(f"已加载文档: {file_path.name}")
                         except Exception as e:
                             logger.error(f"加载文档失败 {file_path}: {e}")
 
-        logger.info(f"共加载 {len(documents)} 个文档")
+        if skipped_duplicates:
+            logger.info(
+                f"内容指纹去重: 跳过 {skipped_duplicates} 个重复文档，"
+                f"共加载 {len(documents)} 个文档"
+            )
+        else:
+            logger.info(f"共加载 {len(documents)} 个文档")
         return documents
 
     def load_document(self, file_path: str) -> Optional[Document]:
@@ -232,6 +255,19 @@ class DocumentProcessor:
         import hashlib
         path_str = str(file_path.absolute())
         return hashlib.md5(path_str.encode()).hexdigest()[:12]
+
+    @staticmethod
+    def _content_fingerprint(content: str) -> str:
+        """
+        计算归一化内容指纹（用于双胞胎文档去重）。
+
+        归一化规则：剥除所有空白（空格/制表符/换行/全角空格）后取 md5 ——
+        双胞胎文档往往只是排版/换行差异，逐字对比会漏；按字符比对则
+        中文一字 3 字节也无所谓（md5 只用于相等性判断）。
+        """
+        import hashlib
+        normalized = "".join(ch for ch in content if not ch.isspace() and ch != "　")
+        return hashlib.md5(normalized.encode("utf-8")).hexdigest()
 
     def _load_sidecar_payload(self, file_path: Path) -> Dict[str, Any]:
         """Load optional sidecar metadata stored next to the source file."""

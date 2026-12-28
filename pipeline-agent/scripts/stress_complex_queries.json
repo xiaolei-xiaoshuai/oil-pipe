@@ -1,0 +1,1218 @@
+{
+  "cases": [
+    {
+      "case": {
+        "id": "C1",
+        "name": "冬季复合故障（过滤器+冰堵+压力输量异常）",
+        "query": "冬季输油时入口过滤器压差持续升高到0.12MPa，出站压力异常上升、输量明显下降，同时怀疑发生水合物冰堵；请按优先级说明排查顺序、关键判据、对应处置步骤和跟踪指标，并说明哪些症状容易与过滤器堵塞混淆？",
+        "gold": [
+          "04430bda72fa",
+          "56b057bf88c6",
+          "bc8ddc028bf4",
+          "42fd07518c87"
+        ]
+      },
+      "route": {
+        "route": "fault_cause",
+        "reason": "用户描述了具体的压力异常现象（压差升高、压力上升、输量下降）并提出了具体的故障怀疑（水合物冰堵），要求进行故障排查（排查顺序、判据、处置、指标及混淆症状识别），属于典型的故障因果链分析需求。",
+        "graph": {
+          "items": [
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_001",
+              "cause": "泵叶轮磨损",
+              "probability": 0.35,
+              "evidence": [
+                "pump_efficiency_drop",
+                "vibration_increase"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_001",
+                  "name": "更换泵叶轮",
+                  "properties": {
+                    "cost": "high",
+                    "downtime": "8h"
+                  }
+                },
+                {
+                  "id": "sol_002",
+                  "name": "叶轮修复",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "4h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_002",
+              "cause": "管道结蜡阻力增大",
+              "probability": 0.3,
+              "evidence": [
+                "friction_loss_increase",
+                "temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_003",
+                  "name": "清管作业",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "12h"
+                  }
+                },
+                {
+                  "id": "sol_004",
+                  "name": "加注降凝剂",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_003",
+              "cause": "油品粘度升高",
+              "probability": 0.2,
+              "evidence": [
+                "viscosity_increase",
+                "inlet_temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_005",
+                  "name": "提高加热炉温度",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_004",
+              "cause": "密封泄漏",
+              "probability": 0.15,
+              "evidence": [
+                "leakage_detected",
+                "pressure_fluctuation"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_006",
+                  "name": "更换密封件",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "2h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            }
+          ]
+        },
+        "sources": null,
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": true,
+          "hyde": false
+        },
+        "option_reason": "问题含因果/多子问题，打开问题分解分别检索再精排；仍关闭多路与 HyDE 避免灌噪声。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.25,
+          "precision": 0.333,
+          "f1": 0.286,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 3,
+          "got": [
+            "04430bda72fa",
+            "93a4535a292e",
+            "465e9dd71e50"
+          ],
+          "latency": 11.09,
+          "total": 3,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.5,
+          "precision": 0.5,
+          "f1": 0.5,
+          "hit": 2,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "04430bda72fa",
+            "93a4535a292e",
+            "465e9dd71e50",
+            "56b057bf88c6"
+          ],
+          "latency": 26.57,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "开",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.5,
+          "precision": 0.5,
+          "f1": 0.5,
+          "hit": 2,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "04430bda72fa",
+            "93a4535a292e",
+            "465e9dd71e50",
+            "56b057bf88c6"
+          ],
+          "latency": 30.21,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "C2",
+        "name": "机封抢修后并发异常（温升+冲洗线+叶轮磨损）",
+        "query": "某泵站机械密封泄漏抢修后运行30分钟温升超过60℃，同时发现冲洗线过滤器堵塞、叶轮磨损导致同转速扬程下降；请分析三者之间的因果链，说明应先处理哪一个、各自对应的验收标准，以及未处理会影响哪些能耗与末站压头指标？",
+        "gold": [
+          "2b37f768c840",
+          "04430bda72fa",
+          "1c5ae7d0a475"
+        ]
+      },
+      "route": {
+        "route": "fault_cause",
+        "reason": "用户问题涉及机械密封泄漏、温升异常、过滤器堵塞、叶轮磨损等具体故障现象，并明确要求分析三者之间的“因果链”，符合故障排查（fault_cause）中对因果逻辑查询的定义。",
+        "graph": {
+          "items": [
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_001",
+              "cause": "泵叶轮磨损",
+              "probability": 0.35,
+              "evidence": [
+                "pump_efficiency_drop",
+                "vibration_increase"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_001",
+                  "name": "更换泵叶轮",
+                  "properties": {
+                    "cost": "high",
+                    "downtime": "8h"
+                  }
+                },
+                {
+                  "id": "sol_002",
+                  "name": "叶轮修复",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "4h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_002",
+              "cause": "管道结蜡阻力增大",
+              "probability": 0.3,
+              "evidence": [
+                "friction_loss_increase",
+                "temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_003",
+                  "name": "清管作业",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "12h"
+                  }
+                },
+                {
+                  "id": "sol_004",
+                  "name": "加注降凝剂",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_003",
+              "cause": "油品粘度升高",
+              "probability": 0.2,
+              "evidence": [
+                "viscosity_increase",
+                "inlet_temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_005",
+                  "name": "提高加热炉温度",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_004",
+              "cause": "密封泄漏",
+              "probability": 0.15,
+              "evidence": [
+                "leakage_detected",
+                "pressure_fluctuation"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_006",
+                  "name": "更换密封件",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "2h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            }
+          ]
+        },
+        "sources": null,
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": false,
+          "hyde": false
+        },
+        "option_reason": "规范/标准类问题分类信号明确，强重排 + 图 RAG 即可；分解/多路/HyDE 只会灌噪声。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.667,
+          "precision": 0.286,
+          "f1": 0.4,
+          "hit": 2,
+          "gold_total": 3,
+          "all_gold": false,
+          "unique_docs": 7,
+          "got": [
+            "1c5ae7d0a475",
+            "465e9dd71e50",
+            "2b37f768c840",
+            "93a4535a292e",
+            "graph_1",
+            "graph_2",
+            "graph_3"
+          ],
+          "latency": 22.3,
+          "total": 7,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.667,
+          "precision": 0.5,
+          "f1": 0.571,
+          "hit": 2,
+          "gold_total": 3,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "2b37f768c840",
+            "1c5ae7d0a475",
+            "465e9dd71e50",
+            "93a4535a292e"
+          ],
+          "latency": 13.18,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "关",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.667,
+          "precision": 0.286,
+          "f1": 0.4,
+          "hit": 2,
+          "gold_total": 3,
+          "all_gold": false,
+          "unique_docs": 7,
+          "got": [
+            "1c5ae7d0a475",
+            "465e9dd71e50",
+            "2b37f768c840",
+            "93a4535a292e",
+            "graph_1",
+            "graph_2",
+            "graph_3"
+          ],
+          "latency": 55.02,
+          "total": 7,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "C3",
+        "name": "摩阻+能耗+末站压头+雷诺数+清蜡+泵组优化",
+        "query": "管道摩阻损失超过基准10%、单位输量能耗超基准15%、末站进站压头同时偏低时，如何结合雷诺数流态判断、热油清蜡计划与8种泵组合优化，给出一套联合处置方案？需要用到哪些计算公式和判断阈值？",
+        "gold": [
+          "f10556fa8a41",
+          "228841109a14",
+          "0326ea0c8685",
+          "02b2c1119dd7"
+        ]
+      },
+      "route": {
+        "route": "fault_cause",
+        "reason": "用户描述了具体的运行异常现象（摩阻损失、能耗、压头偏低），并寻求针对这些故障现象的联合处置方案及判断依据，属于典型的故障排查与因果逻辑分析。",
+        "graph": {
+          "items": [
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_001",
+              "cause": "泵叶轮磨损",
+              "probability": 0.35,
+              "evidence": [
+                "pump_efficiency_drop",
+                "vibration_increase"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_001",
+                  "name": "更换泵叶轮",
+                  "properties": {
+                    "cost": "high",
+                    "downtime": "8h"
+                  }
+                },
+                {
+                  "id": "sol_002",
+                  "name": "叶轮修复",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "4h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_002",
+              "cause": "管道结蜡阻力增大",
+              "probability": 0.3,
+              "evidence": [
+                "friction_loss_increase",
+                "temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_003",
+                  "name": "清管作业",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "12h"
+                  }
+                },
+                {
+                  "id": "sol_004",
+                  "name": "加注降凝剂",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_003",
+              "cause": "油品粘度升高",
+              "probability": 0.2,
+              "evidence": [
+                "viscosity_increase",
+                "inlet_temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_005",
+                  "name": "提高加热炉温度",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_004",
+              "cause": "密封泄漏",
+              "probability": 0.15,
+              "evidence": [
+                "leakage_detected",
+                "pressure_fluctuation"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_006",
+                  "name": "更换密封件",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "2h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            }
+          ]
+        },
+        "sources": null,
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": false,
+          "hyde": false
+        },
+        "option_reason": "表格/公式类瓶颈在向量模型（bge-small-zh 对表格相似度仅 0.016），关闭扩展组件避免噪声；根治需换模型。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.25,
+          "precision": 0.25,
+          "f1": 0.25,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "f10556fa8a41",
+            "93a4535a292e",
+            "465e9dd71e50",
+            "a5aec2d72c8f"
+          ],
+          "latency": 8.53,
+          "total": 4,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.25,
+          "precision": 0.25,
+          "f1": 0.25,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "f10556fa8a41",
+            "48eeb1ca4757",
+            "465e9dd71e50",
+            "93a4535a292e"
+          ],
+          "latency": 8.1,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "关",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.25,
+          "precision": 0.25,
+          "f1": 0.25,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "f10556fa8a41",
+            "48eeb1ca4757",
+            "465e9dd71e50",
+            "a5aec2d72c8f"
+          ],
+          "latency": 39.69,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "C4",
+        "name": "年度检修报告与故障案例的预防性维护对照",
+        "query": "对比年度检修报告、2025年度检修运行分析报告与G-E1机封泄漏、G-E4出口压力下降根因处置，哪些检修项目能够预防机械密封泄漏和出口压力缓降？各自对应的预防性维护周期和验收要点是什么？",
+        "gold": [
+          "93a4535a292e",
+          "465e9dd71e50",
+          "2b37f768c840",
+          "1c5ae7d0a475"
+        ]
+      },
+      "route": {
+        "route": "fault_cause",
+        "reason": "用户问题核心在于寻找“机械密封泄漏”和“出口压力缓降”的预防措施，属于针对具体设备故障现象（泄漏、压力下降）的根因预防与处置逻辑查询。",
+        "graph": {
+          "items": [
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_001",
+              "cause": "泵叶轮磨损",
+              "probability": 0.35,
+              "evidence": [
+                "pump_efficiency_drop",
+                "vibration_increase"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_001",
+                  "name": "更换泵叶轮",
+                  "properties": {
+                    "cost": "high",
+                    "downtime": "8h"
+                  }
+                },
+                {
+                  "id": "sol_002",
+                  "name": "叶轮修复",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "4h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_002",
+              "cause": "管道结蜡阻力增大",
+              "probability": 0.3,
+              "evidence": [
+                "friction_loss_increase",
+                "temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_003",
+                  "name": "清管作业",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "12h"
+                  }
+                },
+                {
+                  "id": "sol_004",
+                  "name": "加注降凝剂",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_003",
+              "cause": "油品粘度升高",
+              "probability": 0.2,
+              "evidence": [
+                "viscosity_increase",
+                "inlet_temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_005",
+                  "name": "提高加热炉温度",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_004",
+              "cause": "密封泄漏",
+              "probability": 0.15,
+              "evidence": [
+                "leakage_detected",
+                "pressure_fluctuation"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_006",
+                  "name": "更换密封件",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "2h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            }
+          ]
+        },
+        "sources": null,
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": true,
+          "hyde": false
+        },
+        "option_reason": "问题含因果/多子问题，打开问题分解分别检索再精排；仍关闭多路与 HyDE 避免灌噪声。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.75,
+          "precision": 0.75,
+          "f1": 0.75,
+          "hit": 3,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "93a4535a292e",
+            "1c5ae7d0a475",
+            "2b37f768c840",
+            "database_1"
+          ],
+          "latency": 48.28,
+          "total": 4,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.75,
+          "precision": 0.75,
+          "f1": 0.75,
+          "hit": 3,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 4,
+          "got": [
+            "93a4535a292e",
+            "2b37f768c840",
+            "465e9dd71e50",
+            "database_1"
+          ],
+          "latency": 61.22,
+          "total": 4,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "开",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.75,
+          "precision": 1.0,
+          "f1": 0.857,
+          "hit": 3,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 3,
+          "got": [
+            "1c5ae7d0a475",
+            "93a4535a292e",
+            "2b37f768c840"
+          ],
+          "latency": 32.77,
+          "total": 3,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "C5",
+        "name": "口语化词汇鸿沟（蜡堵/冰堵/阀操作）",
+        "query": "天冷了管子堵了、泵也打不上压力，到底该先关哪个阀、怎么判断是结蜡还是结冰？要是弄错了会有什么危险？",
+        "gold": [
+          "56b057bf88c6",
+          "bc8ddc028bf4",
+          "20b77ddfc180",
+          "04430bda72fa"
+        ]
+      },
+      "route": {
+        "route": "fault_cause",
+        "reason": "用户描述了具体的故障现象（管子堵塞、压力打不上），并询问故障原因（结蜡还是结冰）以及处置风险，属于典型的故障排查场景。",
+        "graph": {
+          "items": [
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_001",
+              "cause": "泵叶轮磨损",
+              "probability": 0.35,
+              "evidence": [
+                "pump_efficiency_drop",
+                "vibration_increase"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_001",
+                  "name": "更换泵叶轮",
+                  "properties": {
+                    "cost": "high",
+                    "downtime": "8h"
+                  }
+                },
+                {
+                  "id": "sol_002",
+                  "name": "叶轮修复",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "4h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_002",
+              "cause": "管道结蜡阻力增大",
+              "probability": 0.3,
+              "evidence": [
+                "friction_loss_increase",
+                "temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_003",
+                  "name": "清管作业",
+                  "properties": {
+                    "cost": "medium",
+                    "downtime": "12h"
+                  }
+                },
+                {
+                  "id": "sol_004",
+                  "name": "加注降凝剂",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_003",
+              "cause": "油品粘度升高",
+              "probability": 0.2,
+              "evidence": [
+                "viscosity_increase",
+                "inlet_temperature_drop"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_005",
+                  "name": "提高加热炉温度",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "0h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            },
+            {
+              "fault_id": "fault_001",
+              "fault": "泵站出口压力持续下降",
+              "cause_id": "cause_004",
+              "cause": "密封泄漏",
+              "probability": 0.15,
+              "evidence": [
+                "leakage_detected",
+                "pressure_fluctuation"
+              ],
+              "solutions": [
+                {
+                  "id": "sol_006",
+                  "name": "更换密封件",
+                  "properties": {
+                    "cost": "low",
+                    "downtime": "2h"
+                  }
+                }
+              ],
+              "shared_relations": []
+            }
+          ]
+        },
+        "sources": null,
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": false,
+          "hyde": false
+        },
+        "option_reason": "已命中图路由（因果/设备链），单路强重排 + 图 RAG 即可；简单问题无需分解。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "hit": 0,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 2,
+          "got": [
+            "3dbf2173b74a",
+            "42fd07518c87"
+          ],
+          "latency": 10.27,
+          "total": 2,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.25,
+          "precision": 0.333,
+          "f1": 0.286,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 3,
+          "got": [
+            "56b057bf88c6",
+            "3dbf2173b74a",
+            "42fd07518c87"
+          ],
+          "latency": 10.27,
+          "total": 3,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "关",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.25,
+          "precision": 0.333,
+          "f1": 0.286,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 3,
+          "got": [
+            "56b057bf88c6",
+            "3dbf2173b74a",
+            "42fd07518c87"
+          ],
+          "latency": 27.64,
+          "total": 3,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "C6",
+        "name": "规范+公式混合（湍流区参数影响与允许偏差）",
+        "query": "在完全湍流区，管径、输量和原油黏度变化分别怎样影响沿程摩阻和泵站所需扬程？相关工程标准对泵站出口压力偏差和运行参数波动的允许范围是如何规定的？",
+        "gold": [
+          "228841109a14",
+          "c388140d9d07",
+          "f10556fa8a41",
+          "02b2c1119dd7"
+        ]
+      },
+      "route": {
+        "route": "retrieve",
+        "reason": "问题前半部分涉及流体力学物理规律（摩阻与扬程的关系），属于知识类检索；后半部分涉及工程标准规范，属于知识/规范检索。不涉及具体故障排查或设备组成关系。",
+        "graph": null,
+        "sources": [
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "source": "手动录入",
+            "category": "operations",
+            "score": 0.9789423904245814,
+            "content_preview": "石油管道运行与操作手册\n4. 流量频繁波动时，应同步检查泵转速、电流、压力、阀门开度、上游供油和下游接收状态。\n\n5. 不得为追求输量擅自提高出站压力或让设备超负荷运行。\n\n3.3 温度、黏度与压降\n\n油品温度变化会引起黏度变化，进而影响沿程摩阻和管道压降。通常温度降低、黏度增大时，泵站负荷和单位输油电耗会上升，末站压力可能下降。\n\n1. 低温季节应加强油品温度和压降趋势监测。\n\n2. 同等流量下..."
+          },
+          {
+            "doc_id": "465e9dd71e50",
+            "doc_title": "某输油管道 2025 年度检修运行分析报告",
+            "source": "knowledge_base/cases/G-E7-年度检修报告-202610110000000003.md",
+            "category": "cases",
+            "score": 0.8999621790814151,
+            "content_preview": "某输油管道 2025 年度检修运行分析报告 > 三、通用记录原则\n设备链路：输送至：「某输油管道」→「90# 航空煤油」（管道输送 90# 航空煤油，设计流量 1200 m³/h。）。\n设备链路：包含部件：「某泵站」→「入口过滤器」（泵站入口安装过滤器。）。\n设备链路：包含部件：「某泵站」→「离心泵」（泵站内设离心泵机组。）。\n设备链路：安装于：「入口过滤器」→「某泵站」（安装在泵站入口。）。\n设..."
+          },
+          {
+            "doc_id": "48eeb1ca4757",
+            "doc_title": "管道能耗分析系统知识库录入资料",
+            "source": "手动录入",
+            "category": "faq",
+            "score": 0.8730816479570783,
+            "content_preview": "管道能耗分析系统知识库录入资料\n摩阻系数：不同流态对应不同 β 和 m；过渡区按粗糙区处理。\n\n沿程摩阻：h = β × Q^(2-m) × ν^m / d^(5-m) × L。代码中的 Q、ν、d、L 均使用转换后的 SI 单位。\n\n水力坡降：水力分析展示使用 i = h/(L×1.01)；开泵方案优化使用 i = h/L。两条链路的校正口径不同，不能混用。\n\n压力链路：H_out = H_in..."
+          },
+          {
+            "doc_id": "228841109a14",
+            "doc_title": "管道水力学计算公式",
+            "source": "knowledge_base/formulas/hydraulic_formulas.md",
+            "category": "formulas",
+            "score": 0.7197422346554381,
+            "content_preview": "管道水力学计算公式 > 8. 泵扬程与站间平衡的工程表达\n对于长输油管道，常见的工程表达为：\n\n$$H_{pump,total} + H_{inlet} = H_{friction} + H_{elevation} + H_{outlet}$$\n\n其中：\n\n- `H_pump,total`：所有泵机组提供的总扬程\n- `H_inlet`：首站可利用压头\n- `H_friction`：沿程摩阻损失\n..."
+          },
+          {
+            "doc_id": "graph_1",
+            "doc_title": "知识图谱推理结果",
+            "source": "knowledge_graph",
+            "category": "graph",
+            "score": 0.687,
+            "content_preview": "因果边（相似度 0.687）：输油管道工程设计规范 --specifies--> flow_rate；关联概念：outlet_pressure、flow_rate、泵站出口压力持续下降、输油管道工程设计规范"
+          },
+          {
+            "doc_id": "graph_2",
+            "doc_title": "知识图谱推理结果",
+            "source": "knowledge_graph",
+            "category": "graph",
+            "score": 0.6364,
+            "content_preview": "社区摘要（相似度 0.6364）：社区：14 个实体 — 因果链（泵站出口压力持续下降→泵叶轮磨损→管道结蜡阻力增大→油品粘度升高→密封泄漏→解法:更换泵叶轮、叶轮修复、清管作业），参数（flow_rate、outlet_pressure），标准（输油管道工程设计规范）"
+          },
+          {
+            "doc_id": "graph_3",
+            "doc_title": "知识图谱推理结果",
+            "source": "knowledge_graph",
+            "category": "graph",
+            "score": 0.681,
+            "content_preview": "因果边（相似度 0.681）：泵站出口压力持续下降 --affects--> flow_rate；关联概念：泵叶轮磨损、管道结蜡阻力增大、泵站出口压力持续下降、输油管道工程设计规范"
+          }
+        ],
+        "recommended_options": {
+          "rerank": true,
+          "graph": true,
+          "refine": true,
+          "multi": false,
+          "decompose": false,
+          "hyde": false
+        },
+        "option_reason": "表格/公式类瓶颈在向量模型（bge-small-zh 对表格相似度仅 0.016），关闭扩展组件避免噪声；根治需换模型。"
+      },
+      "modes": {
+        "default": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "hit": 0,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 6,
+          "got": [
+            "3dbf2173b74a",
+            "48eeb1ca4757",
+            "a5aec2d72c8f",
+            "graph_1",
+            "graph_2",
+            "graph_3"
+          ],
+          "latency": 15.61,
+          "total": 6,
+          "options": null
+        },
+        "recommended": {
+          "recall": 0.25,
+          "precision": 0.143,
+          "f1": 0.182,
+          "hit": 1,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 7,
+          "got": [
+            "3dbf2173b74a",
+            "465e9dd71e50",
+            "48eeb1ca4757",
+            "228841109a14",
+            "graph_1",
+            "graph_2",
+            "graph_3"
+          ],
+          "latency": 14.8,
+          "total": 7,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "关",
+            "问题分解": "关",
+            "HyDE 假想答案": "关"
+          }
+        },
+        "enhanced": {
+          "recall": 0.5,
+          "precision": 0.25,
+          "f1": 0.333,
+          "hit": 2,
+          "gold_total": 4,
+          "all_gold": false,
+          "unique_docs": 8,
+          "got": [
+            "3dbf2173b74a",
+            "f10556fa8a41",
+            "228841109a14",
+            "48eeb1ca4757",
+            "a5aec2d72c8f",
+            "graph_1",
+            "graph_2",
+            "graph_3"
+          ],
+          "latency": 32.34,
+          "total": 8,
+          "options": {
+            "强重排": "开",
+            "图 RAG": "开",
+            "在线补全（HITL）": "开",
+            "多路查询": "开",
+            "问题分解": "开",
+            "HyDE 假想答案": "开"
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "default": {
+      "avg_recall": 0.32,
+      "avg_precision": 0.27,
+      "avg_f1": 0.281,
+      "all_gold_rate": 0.0,
+      "avg_latency": 19.35,
+      "avg_unique_docs": 4.33
+    },
+    "recommended": {
+      "avg_recall": 0.444,
+      "avg_precision": 0.413,
+      "avg_f1": 0.423,
+      "all_gold_rate": 0.0,
+      "avg_latency": 22.36,
+      "avg_unique_docs": 4.33
+    },
+    "enhanced": {
+      "avg_recall": 0.486,
+      "avg_precision": 0.437,
+      "avg_f1": 0.438,
+      "all_gold_rate": 0.0,
+      "avg_latency": 36.28,
+      "avg_unique_docs": 4.83
+    }
+  }
+}

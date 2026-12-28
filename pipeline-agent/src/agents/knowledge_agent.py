@@ -257,12 +257,18 @@ class KnowledgeAgent:
                 timeout=30.0,
             )
             import json
+            import re
 
             text = (raw or "").strip()
-            if text.startswith("{"):
-                end = text.rfind("}")
-                if end != -1:
-                    text = text[: end + 1]
+            # 本地 Gemma 4 常把 JSON 包在 ```json ... ``` 代码围栏里；
+            # 先剥围栏，再截取首个完整 {...} 片段，避免 json.loads 因反引号失败。
+            fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
+            if fence:
+                text = fence.group(1).strip()
+            start = text.find("{")
+            end = text.rfind("}")
+            if start != -1 and end != -1 and end > start:
+                text = text[start : end + 1]
             data = json.loads(text)
             if not isinstance(data, dict):
                 return None
@@ -314,7 +320,16 @@ class KnowledgeAgent:
                 logger.warning(f"auto_route 检索失败: {exc}")
                 result = {"sources": []}
 
-        return {"route": route, "reason": reason, **result}
+        from src.rag.retrieval_options import recommend_options
+
+        recommendation = recommend_options(question, route=route)
+        return {
+            "route": route,
+            "reason": reason,
+            "recommended_options": recommendation["options"],
+            "option_reason": recommendation["reason"],
+            **result,
+        }
 
     def search_knowledge(self, query: str, top_k: int = 5) -> List[Dict]:
         """

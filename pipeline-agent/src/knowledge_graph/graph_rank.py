@@ -19,9 +19,10 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from src.paths import resolve_kb_root
 from src.utils import logger
 
-_RANK_PATH = Path("knowledge_base") / ".registry" / "graph_rank.json"
+_RANK_PATH = resolve_kb_root() / ".registry" / "graph_rank.json"
 
 
 def compute_pagerank(graph, damping: float = 0.85, max_iter: int = 60) -> Dict[str, float]:

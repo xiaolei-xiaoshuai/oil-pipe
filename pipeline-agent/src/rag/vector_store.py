@@ -12,6 +12,7 @@ from src.config import settings
 from src.utils import logger
 
 from .contextual_chunker import Chunk
+from .milvus_text import utf8_truncate
 
 
 class MilvusVectorStore:
@@ -180,6 +181,10 @@ class MilvusVectorStore:
         }
         self._collection.create_index(field_name="embedding", index_params=index_params)
 
+        # 新建集合必须显式 load 才能被检索（Milvus 2.3 不会自动 load）。
+        # 否则同进程内 recreate 后立即检索 → "collection not loaded"。
+        self._collection.load()
+
         logger.info(f"Created Milvus collection: {self.collection_name}")
 
     def insert_chunks(self, chunks: List[Chunk], embeddings: List[List[float]]) -> int:
@@ -196,12 +201,15 @@ class MilvusVectorStore:
 
         data = [
             [c.chunk_id for c in chunks],
-            [c.content[:65000] for c in chunks],
-            [(c.full_text or c.content)[:65000] for c in chunks],
+            # Milvus VARCHAR max_length 按字节计（中文 3 字节/字），按字符数切片
+            # 会让超长中文 chunk 超出 65535 字节上限 → 整批 insert 失败。
+            # utf8_truncate 按字节安全截断且不切断多字节字符。
+            [utf8_truncate(c.content, 65000) for c in chunks],
+            [utf8_truncate(c.full_text or c.content, 65000) for c in chunks],
             [c.doc_id for c in chunks],
-            [c.doc_title[:250] for c in chunks],
-            [c.source[:500] for c in chunks],
-            [c.category.value if c.category else "" for c in chunks],
+            [utf8_truncate(c.doc_title, 250) for c in chunks],
+            [utf8_truncate(c.source, 500) for c in chunks],
+            [utf8_truncate(c.category.value if c.category else "", 32) for c in chunks],
             [c.chunk_index for c in chunks],
             embeddings,
         ]

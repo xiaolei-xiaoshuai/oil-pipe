@@ -1,0 +1,294 @@
+{
+  "summary": {
+    "context_recall": {
+      "avg": 0.761,
+      "grade": "中"
+    },
+    "context_precision": {
+      "avg": 0.695,
+      "grade": "中"
+    },
+    "faithfulness": {
+      "avg": 0.912,
+      "grade": "高"
+    },
+    "answer_relevancy": {
+      "avg": 0.754,
+      "grade": "中"
+    }
+  },
+  "single_14": {
+    "context_recall": 0.871,
+    "context_precision": 0.73,
+    "faithfulness": 0.929,
+    "answer_relevancy": 0.78
+  },
+  "complex_6": {
+    "context_recall": 0.504,
+    "context_precision": 0.616,
+    "faithfulness": 0.875,
+    "answer_relevancy": 0.692
+  },
+  "cases": [
+    {
+      "id": "G-E1",
+      "query": "离心泵机械密封泄漏、端面烧蚀发亮该怎么处理？",
+      "context_recall": 1.0,
+      "context_precision": 1.0,
+      "context_precision_plain": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.768,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 91.56
+    },
+    {
+      "id": "G-E2",
+      "query": "泵站入口过滤器压差持续升高超过0.12MPa，出现气蚀前兆怎么处理？",
+      "context_recall": 1.0,
+      "context_precision": 1.0,
+      "context_precision_plain": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.699,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 71.37
+    },
+    {
+      "id": "G-E3",
+      "query": "管道摩阻损失过大、单位输量能耗超基准15%，应该怎么处置？",
+      "context_recall": 1.0,
+      "context_precision": 0.891,
+      "context_precision_plain": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.812,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 85.87
+    },
+    {
+      "id": "G-E4",
+      "query": "泵站出口压力数小时内持续下降、流量不变，根因是什么、怎么处置？",
+      "context_recall": 1.0,
+      "context_precision": 0.854,
+      "context_precision_plain": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.865,
+      "claims": 4,
+      "chunks": 5,
+      "points": 8,
+      "latency": 85.61
+    },
+    {
+      "id": "G-E5",
+      "query": "集输管道水合物冰堵有哪些形成条件、征兆和处置方法？",
+      "context_recall": 1.0,
+      "context_precision": 0.803,
+      "context_precision_plain": 0.6,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.849,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 67.21
+    },
+    {
+      "id": "G-E6",
+      "query": "冬季输油有哪些主要风险，怎么预防和处置？",
+      "context_recall": 0.6,
+      "context_precision": 0.803,
+      "context_precision_plain": 0.6,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.671,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 48.42
+    },
+    {
+      "id": "G-E7",
+      "query": "年度检修报告里设备维护和安全检查方面有哪些要求？",
+      "context_recall": 0.5,
+      "context_precision": 0.0,
+      "context_precision_plain": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.63,
+      "claims": 4,
+      "chunks": 1,
+      "points": 4,
+      "latency": 36.32
+    },
+    {
+      "id": "OPS-1",
+      "query": "泵站运行优化的目标和泵组合选择原则是什么？",
+      "context_recall": 1.0,
+      "context_precision": 0.891,
+      "context_precision_plain": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.824,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 52.31
+    },
+    {
+      "id": "OPS-2",
+      "query": "泵站出站压力偏低和流量不足分别可能是什么原因，怎么诊断处理？",
+      "context_recall": 1.0,
+      "context_precision": 0.854,
+      "context_precision_plain": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.803,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 77.19
+    },
+    {
+      "id": "FML-1",
+      "query": "雷诺数怎么计算，流态怎么判断？",
+      "context_recall": 1.0,
+      "context_precision": 0.584,
+      "context_precision_plain": 0.4,
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.737,
+      "claims": 0,
+      "chunks": 5,
+      "points": 5,
+      "latency": 41.26
+    },
+    {
+      "id": "FML-2",
+      "query": "达西魏斯巴赫公式怎么计算沿程摩阻损失？",
+      "context_recall": 1.0,
+      "context_precision": 0.438,
+      "context_precision_plain": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.763,
+      "claims": 4,
+      "chunks": 5,
+      "points": 3,
+      "latency": 73.15
+    },
+    {
+      "id": "STD-1",
+      "query": "输油管道设计压力等级怎么划分，流速有什么限制？",
+      "context_recall": 0.5,
+      "context_precision": 0.438,
+      "context_precision_plain": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.829,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 81.78
+    },
+    {
+      "id": "CASE-1",
+      "query": "长输管道在输量下降后怎么做水力优化和泵组调整？",
+      "context_recall": 0.6,
+      "context_precision": 1.0,
+      "context_precision_plain": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.844,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 62.28
+    },
+    {
+      "id": "CASE-2",
+      "query": "大型原油管道能效优化采取了哪些措施，单位能耗改善多少？",
+      "context_recall": 1.0,
+      "context_precision": 0.657,
+      "context_precision_plain": 0.4,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.827,
+      "claims": 4,
+      "chunks": 5,
+      "points": 5,
+      "latency": 53.63
+    },
+    {
+      "id": "C1",
+      "query": "冬季输油时入口过滤器压差持续升高到0.12MPa，出站压力异常上升、输量明显下降，同时怀疑发生水合物冰堵；请按优先级说明",
+      "context_recall": 0.333,
+      "context_precision": 0.526,
+      "context_precision_plain": 0.4,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.689,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 85.8
+    },
+    {
+      "id": "C2",
+      "query": "某泵站机械密封泄漏抢修后运行30分钟温升超过60℃，同时发现冲洗线过滤器堵塞、叶轮磨损导致同转速扬程下降；请分析三者之间",
+      "context_recall": 0.5,
+      "context_precision": 0.255,
+      "context_precision_plain": 0.4,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.756,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 103.76
+    },
+    {
+      "id": "C3",
+      "query": "管道摩阻损失超过基准10%、单位输量能耗超基准15%、末站进站压头同时偏低时，如何结合雷诺数流态判断、热油清蜡计划与8种",
+      "context_recall": 0.857,
+      "context_precision": 1.0,
+      "context_precision_plain": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.697,
+      "claims": 4,
+      "chunks": 5,
+      "points": 7,
+      "latency": 89.3
+    },
+    {
+      "id": "C4",
+      "query": "对比年度检修报告、2025年度检修运行分析报告与G-E1机封泄漏、G-E4出口压力下降根因处置，哪些检修项目能够预防机械",
+      "context_recall": 1.0,
+      "context_precision": 0.912,
+      "context_precision_plain": 0.8,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.678,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 124.59
+    },
+    {
+      "id": "C5",
+      "query": "天冷了管子堵了、泵也打不上压力，到底该先关哪个阀、怎么判断是结蜡还是结冰？要是弄错了会有什么危险？",
+      "context_recall": 0.0,
+      "context_precision": 0.52,
+      "context_precision_plain": 0.75,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.619,
+      "claims": 4,
+      "chunks": 4,
+      "points": 6,
+      "latency": 65.11
+    },
+    {
+      "id": "C6",
+      "query": "在完全湍流区，管径、输量和原油黏度变化分别怎样影响沿程摩阻和泵站所需扬程？相关工程标准对泵站出口压力偏差和运行参数波动的",
+      "context_recall": 0.333,
+      "context_precision": 0.48,
+      "context_precision_plain": 0.25,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.711,
+      "claims": 4,
+      "chunks": 4,
+      "points": 6,
+      "latency": 71.02
+    }
+  ]
+}

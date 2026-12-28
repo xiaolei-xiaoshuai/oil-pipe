@@ -144,12 +144,20 @@ export const agentApi = {
     });
   },
 
-  /** B1/B2/B3：/knowledge/search 多路检索主链路 */
-  async searchKnowledge(payload: { query: string; topK?: number }) {
+  /** B1/B2/B3：/knowledge/search 多路检索主链路（支持单次查询级优化项覆盖） */
+  async searchKnowledge(payload: {
+    query: string;
+    topK?: number;
+    retrievalOptions?: Record<string, boolean>;
+  }) {
     return requestAgent<KnowledgeSearchResponse>('/knowledge/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: payload.query, top_k: payload.topK ?? 3 }),
+      body: JSON.stringify({
+        query: payload.query,
+        top_k: payload.topK ?? 3,
+        ...(payload.retrievalOptions ? { retrieval_options: payload.retrievalOptions } : {}),
+      }),
     });
   },
 

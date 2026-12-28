@@ -132,7 +132,9 @@ class SelfRAG:
 1. retrieve - 需要检索知识库或已录入文档来回答
 2. direct - 可直接回答的闲聊或常识性简单问题
 3. sql - 需要查询结构化业务数据库的数据问题
-4. calculate - 需要执行计算、分析或优化的问题
+4. calculate - 需要执行数值计算、公式求解或泵组寻优计算的问题（不含文档事实、规程、原因分析、处置方案类问答）
+
+判定准则：若问题需要引用知识库文档、规程、案例或标准才能回答，即使包含阈值、指标、参数或“分析/优化处置”字样，也选 retrieve；只有纯数值求解才选 calculate。
 
 只输出一个类型名: retrieve/direct/sql/calculate
 """
@@ -182,16 +184,23 @@ class SelfRAG:
         # \uff08"\u6469\u963b\u8fc7\u5927 \u6545\u969c\u539f\u56e0"\u3001"\u538b\u964d\u9650\u503c \u89c4\u8303"\uff09\uff0c\u547d\u4e2d\u4f1a\u77ed\u8def CALCULATE\uff0c
         # \u2462 \u533a\u77e5\u8bc6\u95ee\u7b54\u5230\u4e0d\u4e86\u6587\u6863\u68c0\u7d22\uff1b\u4e0d\u542b\u5f3a\u610f\u56fe\u8bcd\u7684\u7eaf\u8ba1\u7b97\u67e5\u8be2\u7531\u4e0b\u65b9 LLM
         # \u51b3\u7b56\u515c\u5e95\uff08DECISION_PROMPT \u7684 calculate \u5206\u652f\uff09\u3002
+        # 注意：扬程 / 雷诺数 / 摩阻 / 水力 / 压降 都是领域名词，复杂知识问答里高频出现，
+        # 不能仅凭词素短路到 CALCULATE（否则多跳问题整条知识检索被跳过、返回空）。
         calc_markers = [
             "\u8ba1\u7b97",
             "\u6d4b\u7b97",
-            "\u626c\u7a0b",
-            "\u96f7\u8bfa",
-            "\u96f7\u8bfa\u6570",
             "\u4f18\u5316\u65b9\u6848",
             "\u6cf5\u7ec4\u4f18\u5316",
             "\u80fd\u8017\u5206\u6790",
             "\u654f\u611f\u6027",
+        ]
+        # 混合意图护栏：长问句同时含知识/处置/标准/方案等意图时，不短路计算，
+        # 交给知识检索链路（复杂问题需要多文档联合召回，而非纯数值计算）。
+        mixed_knowledge_markers = [
+            "\u5904\u7f6e", "\u539f\u56e0", "\u6b65\u9aa4", "\u6807\u51c6", "\u89c4\u8303",
+            "\u5bf9\u6bd4", "\u5f71\u54cd", "\u8bf4\u660e", "\u65b9\u6848", "\u54ea\u4e9b",
+            "\u5982\u4f55", "\u600e\u4e48", "\u9884\u9632", "\u6df7\u6dc6", "\u5224\u636e",
+            "\u6307\u6807", "\u5e8f", "\u98ce\u9669", "\u5de5\u7a0b",
         ]
         sql_markers = [
             "\u6570\u636e\u5e93",
@@ -232,7 +241,12 @@ class SelfRAG:
         ]
 
         if cls._match_any(text, calc_markers):
-            return RetrievalDecision.CALCULATE, "命中计算类关键词，优先走计算链路"
+            is_complex_knowledge = (
+                len(text) >= 40
+                and cls._match_any(text, mixed_knowledge_markers)
+            )
+            if not is_complex_knowledge:
+                return RetrievalDecision.CALCULATE, "命中计算类关键词，优先走计算链路"
 
         if cls._match_any(text, sql_markers):
             return RetrievalDecision.SQL, "命中数据库类关键词，优先走结构化数据查询"
@@ -476,7 +490,7 @@ class QueryRewriter:
             return {"complex": False, "confidence": 0.0, "sub_queries": []}
         sub_queries = [s for s in self._parse_string_list(parsed.get("sub_queries")) if s]
         confidence = self._coerce_confidence(parsed.get("confidence"))
-        complex_flag = bool(parsed.get("complex"))
+        complex_flag = self._coerce_bool(parsed.get("complex"))
         # 无子问题时视为简单
         if not sub_queries:
             complex_flag = False
@@ -533,6 +547,16 @@ class QueryRewriter:
         text = (raw or "").strip()
         if not text:
             return None
+        # 剥掉 markdown 代码块围栏：Gemma 等本地模型常把 JSON 包在 ```json ... ``` 里，
+        # 而下方 startswith("{") 的截取逻辑对带围栏前缀的文本不生效，会误判解析失败
+        # → decompose 全量降级为"简单问题"（2026-12-25 复合问题消融实测 0/80 判复杂、
+        # confidence 恒 0.0 的根因）。剥围栏后再走原有截取逻辑。
+        if text.startswith("```"):
+            text = re.sub(r"^```[\w.-]*\s*", "", text)
+            fence_end = text.rfind("```")
+            if fence_end != -1:
+                text = text[:fence_end]
+            text = text.strip()
         try:
             candidate = text
             if candidate.startswith("{"):
@@ -545,6 +569,24 @@ class QueryRewriter:
         except (json.JSONDecodeError, ValueError):
             pass
         return None
+
+    @staticmethod
+    def _coerce_bool(value) -> bool:
+        """稳健地把 LLM 输出的 complex 字段转成 bool。
+
+        Gemma 等本地模型可能输出字符串 "false"/"true"（或中文"否"/"是"），
+        裸 bool() 会把任何非空字符串当 True → "complex": "false" 被误判成复合问题。
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, (int, float)):
+            return bool(value)
+        text = str(value or "").strip().lower()
+        if text in ("false", "no", "0", "否", "简单", "single"):
+            return False
+        if text in ("true", "yes", "1", "是", "复合", "复杂", "complex"):
+            return True
+        return bool(text)
 
     @staticmethod
     def _coerce_confidence(value) -> float:

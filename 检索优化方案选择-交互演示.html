@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检索优化选择 · 交互演示</title>
+<style>
+  :root{--bg:#0e131a;--card:#161d26;--line:#2a3442;--text:#e8eef5;--muted:#8d9bad;--blue:#58a6ff;--green:#6ee0b0;--amber:#f0c45a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 24px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .sub b{color:var(--green);font-weight:600}
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:10px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;transition:.15s}
+  .tab.active{background:#1b2d42;border-color:var(--blue);color:#d4eaff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:13px;color:var(--muted);margin:0 0 12px;font-weight:600;letter-spacing:.5px}
+  .samples{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .sample{border:1px solid var(--line);background:#1b232e;color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:12px}
+  .sample:hover,.sample.active{border-color:var(--blue);color:var(--text)}
+  input[type=text]{width:100%;background:#1b232e;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:13px}
+  input[type=text]:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#1b232e;margin-bottom:7px}
+  .item.on{border-color:#315a85;background:#182738}
+  .switch{position:relative;width:36px;height:20px;flex:0 0 36px}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#39434f;border-radius:20px;cursor:pointer;transition:.2s}
+  .slider:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+.slider{background:var(--blue)}
+  .switch input:checked+.slider:before{transform:translateX(16px)}
+  .info{flex:1;min-width:0}
+  .name{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .desc{font-size:12px;color:var(--muted)}
+  .tag{font-size:10.5px;padding:1px 7px;border-radius:5px;white-space:nowrap}
+  .tag.rec{background:#173326;color:var(--green)}
+  .tag.def{background:#243040;color:#a8bdd4}
+  .tag.off{background:#2a2733;color:#b6a9c8}
+  .tag.chg{background:#3a2f17;color:var(--amber)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .btn{border:1px solid var(--line);background:#1b232e;color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#081624;font-weight:700}
+  .btn.sm{padding:5px 10px;font-size:12px;color:var(--muted)}
+  .reco{background:#142b22;border:1px solid #2b6b52;border-radius:9px;padding:10px 13px;margin-bottom:12px;color:#c7e8d9;font-size:12.5px;display:none}
+  .reco.show{display:block}
+  .out{background:#121922;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:13px;color:var(--muted)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .chip{background:#1d3247;color:#cfe6ff;border:1px solid #30557a;padding:2px 9px;border-radius:999px;font-size:12px}
+  .route{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc5ee;word-break:break-word}
+  .hint{margin-top:10px;font-size:12.5px;color:var(--amber)}
+  .hint.ok{color:var(--green)}
+  .foot{color:var(--muted);font-size:11.5px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>检索优化选择 · 交互演示</h1>
+  <p class="sub">当前推荐：<b>强重排 + 图 RAG</b>（14 条评测 13/14） · 纯前端演示，暂不调用后端</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tabA" onclick="setMode('A')">方案一 · 用户自选</button>
+    <button class="tab" id="tabB" onclick="setMode('B')">方案二 · 模型推荐</button>
+  </div>
+
+  <div class="card">
+    <h2>1 · 选一个问题</h2>
+    <div class="samples" id="samples"></div>
+    <input type="text" id="query" placeholder="输入你想问的问题…">
+  </div>
+
+  <div class="card">
+    <h2>2 · 选择检索优化项</h2>
+    <div class="reco" id="reco"></div>
+    <div id="list"></div>
+    <div class="btns" id="btns"></div>
+  </div>
+
+  <div class="card">
+    <h2>3 · 执行预览</h2>
+    <div class="out" id="out">勾选后点「执行」，看本次启用的优化项与检索路线。</div>
+  </div>
+
+  <div class="foot">方案记录：Hermes执行记录-2026-12-26-检索优化方案选择机制.md</div>
+</div>
+
+<script>
+const ITEMS = [
+  {id:'rerank', name:'强重排', desc:'把最相关的文档排到前面', rec:true, def:true, tag:'推荐常开', cost:1},
+  {id:'graph', name:'图 RAG', desc:'补「故障 → 处置」关联', rec:true, def:true, tag:'推荐常开', cost:0},
+  {id:'filter', name:'元数据过滤', desc:'按文档类型自动缩小范围', rec:true, def:true, tag:'默认开', cost:1},
+  {id:'refine', name:'在线补全（HITL）', desc:'问题不清时反问，5 秒后自动继续', rec:true, def:true, tag:'默认开', cost:5},
+  {id:'multi', name:'多路查询扩展', desc:'扩成多个问法一起搜', rec:false, def:false, tag:'默认关', cost:4},
+  {id:'decompose', name:'问题分解', desc:'拆成子问题分别检索', rec:false, def:false, tag:'默认关', cost:5}
+];
+const SAMPLES = [
+  {id:'fault', label:'故障处置', q:'离心泵机械密封泄漏该怎么处理？', gold:'G-E1 机封泄漏处置'},
+  {id:'standard', label:'规范查询', q:'泵站出口压力允许偏差是多少？', gold:'G-E4 工程规范'},
+  {id:'formula', label:'公式 / 表格', q:'雷诺数与沿程摩阻系数怎么计算？', gold:'水力公式文档'},
+  {id:'complex', label:'复杂多问', q:'出口压力下降的原因有哪些？分步怎么处置？', gold:'G-E1 / G-E7'}
+];
+let mode='A', sample=SAMPLES[0], state={}, recState=null;
+
+function init(){ state=Object.fromEntries(ITEMS.map(i=>[i.id,i.def])); }
+function setMode(m){
+  mode=m;
+  document.getElementById('tabA').classList.toggle('active',m==='A');
+  document.getElementById('tabB').classList.toggle('active',m==='B');
+  document.getElementById('reco').classList.remove('show');
+  recState=null; init();
+  document.getElementById('out').innerHTML = m==='A'
+    ? '默认已是当前生产配置，自行勾选后点「执行」。'
+    : '先点「生成推荐」，看推荐组合与理由，仍可改选后再执行。';
+  render();
+}
+function pickSample(id){
+  sample=SAMPLES.find(s=>s.id===id);
+  document.getElementById('query').value=sample.q;
+  if(mode==='B') generateRec();
+  else render();
+}
+function render(){
+  document.getElementById('samples').innerHTML=SAMPLES.map(s=>
+    `<button class="sample ${s.id===sample.id?'active':''}" onclick="pickSample('${s.id}')">${s.label}</button>`).join('');
+  document.getElementById('list').innerHTML=ITEMS.map(i=>{
+    const on=!!state[i.id];
+    const changed=mode==='B'&&recState&&recState[i.id]!==on;
+    return `<div class="item ${on?'on':''}">
+      <label class="switch"><input type="checkbox" ${on?'checked':''} onchange="toggle('${i.id}',this.checked)"><span class="slider"></span></label>
+      <div class="info"><div class="name">${i.name}
+        <span class="tag ${i.def?'def':'off'}">${i.tag}</span>
+        ${mode==='B'&&recState?(changed?'<span class="tag chg">已调整</span>':'<span class="tag rec">推荐</span>'):''}
+      </div><div class="desc">${i.desc}</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('btns').innerHTML = mode==='A'
+    ? `<button class="btn sm" onclick="init();render()">恢复默认</button>
+       <button class="btn sm" onclick="ITEMS.forEach(i=>state[i.id]=false);render()">全关对照</button>
+       <button class="btn primary" onclick="run()">执行</button>`
+    : `<button class="btn sm" onclick="generateRec()">生成推荐</button>
+       <button class="btn primary" onclick="run()">按确认结果执行</button>`;
+}
+function toggle(id,v){
+  state[id]=v;
+  render();
+}
+function generateRec(){
+  let rec={rerank:true,graph:true,filter:true,refine:true,multi:false,decompose:false};
+  let title='推荐：强重排 + 图 RAG', why='实体明确，单路检索加精排就够；多路与分解在这个规模只会灌噪声。';
+  if(sample.id==='formula'){
+    rec.filter=false;
+    title='推荐：强重排 + 关过滤';
+    why='表格/公式类问题建议关掉自动过滤、避免挡掉公式文档；根治需换向量模型（当前模型的短板）。';
+  }else if(sample.id==='complex'){
+    rec.decompose=true;
+    title='推荐：问题分解 + 强重排';
+    why='问题含原因与处置两个子问题，可拆开检索再精排，延迟略增。';
+  }
+  recState=rec; state={...rec};
+  const box=document.getElementById('reco');
+  box.classList.add('show');
+  box.innerHTML=`<b>${title}</b> · ${why}<br><span style="color:#8fbfaa">下方已按推荐预勾选，你可以自由改选。</span>`;
+  render();
+}
+function run(){
+  const q=document.getElementById('query').value.trim();
+  if(!q){ alert('请先选一个问题或输入问题'); return; }
+  const on=ITEMS.filter(i=>state[i.id]);
+  const parts=[];
+  if(state.refine) parts.push('在线补全(5s)');
+  if(state.filter) parts.push('元数据过滤');
+  parts.push((state.multi?'多路':'')+(state.decompose?'分解':'')||'单路');
+  parts.push(state.graph?'图 RAG':'');
+  parts.push(state.rerank?'强重排':'无重排');
+  const latency=12+5+(state.refine?5:0)+on.reduce((a,i)=>a+i.cost,0);
+  let hint='✓ 与当前生产推荐一致：简单检索 + 强重排 + 图 RAG。';
+  if(!state.rerank) hint='⚠ 关掉强重排会明显拉低检索质量（实测 F1 0.746 → 0.689），不建议关。';
+  else if(state.multi||state.decompose) hint='⚠ 打开了扩展搜索：当前 21 篇知识库下实测为负贡献，可能更慢且更噪。';
+  else if(sample.id==='formula') hint='⚠ 表格/公式类瓶颈在向量模型，开关调不动，需后续换模型。';
+  document.getElementById('out').innerHTML=`
+    <div>本次启用：<div class="chips">${on.map(i=>`<span class="chip">${i.name}</span>`).join('')||'<span class="chip">全关</span>'}</div></div>
+    <div>检索路线：<span class="route">${parts.filter(Boolean).join(' → ')}</span></div>
+    <div style="margin-top:6px">预估延迟：约 ${Math.round(latency)} 秒（演示值）</div>
+    <div class="hint ${hint.startsWith('✓')?'ok':''}">${hint}</div>`;
+}
+document.getElementById('query').value=sample.q;
+init(); render();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Input, InputNumber, Select, message } from 'antd';
+import { Checkbox, Input, InputNumber, Select, message } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import AnimatedPage from '../../components/common/AnimatedPage';
 import { agentApi } from '../../api/agent';
@@ -9,6 +9,7 @@ import type {
   KnowledgeDocumentSummary,
   KnowledgeGraphQueryPayload,
   KnowledgeSearchItem,
+  RetrievalOptions,
 } from '../../types/agent';
 import styles from './KnowledgeHub.module.css';
 
@@ -34,6 +35,24 @@ const KANBAN_COLS: { key: string; label: string }[] = [
   { key: 'standard', label: '规范 standard' },
   { key: 'parameter', label: '参数 parameter' },
 ];
+
+const RETRIEVAL_OPTION_ITEMS: { key: keyof RetrievalOptions; label: string }[] = [
+  { key: 'rerank', label: '强重排' },
+  { key: 'graph', label: '图 RAG' },
+  { key: 'refine', label: '在线补全' },
+  { key: 'multi', label: '多路查询' },
+  { key: 'decompose', label: '问题分解' },
+  { key: 'hyde', label: 'HyDE' },
+];
+
+const DEFAULT_RETRIEVAL_OPTIONS: Required<RetrievalOptions> = {
+  rerank: true,
+  graph: true,
+  refine: true,
+  multi: false,
+  decompose: false,
+  hyde: false,
+};
 
 const QUERY_TYPE_OPTIONS = [
   { label: '自动判定', value: '' },
@@ -252,6 +271,14 @@ export default function KnowledgeHub() {
       const result = await agentApi.autoRouteKnowledge({ question: q });
       const route = result.route;
       setActiveRoute(route);
+      if (result.recommended_options) {
+        const merged: Required<RetrievalOptions> = {
+          ...DEFAULT_RETRIEVAL_OPTIONS,
+          ...result.recommended_options,
+        };
+        setSelectedOptions(merged);
+        setOptionReason(result.option_reason ?? '');
+      }
 
       // 判为图查询 → 联动 ① 图谱
       if (route === 'fault_cause' || route === 'equipment_chain') {
@@ -267,7 +294,8 @@ export default function KnowledgeHub() {
           : (result.sources ?? []).length > 0
             ? `命中 ${(result.sources ?? []).length} 篇文档（相关度排序）。`
             : '走默认检索路径。',
-      ].join('\n');
+        result.option_reason ? `推荐优化项：${result.option_reason}（可在下方清单改选）` : '',
+      ].filter(Boolean).join('\n');
       // 简化流式:逐字填充最后一条 bot 消息
       let count = 0;
       const timer = setInterval(() => {
@@ -299,6 +327,14 @@ export default function KnowledgeHub() {
     }
   };
 
+  /* ---------- 检索优化勾选项（模型推荐 + 用户自选） ---------- */
+  const [selectedOptions, setSelectedOptions] = useState<Required<RetrievalOptions> | null>(null);
+  const [optionReason, setOptionReason] = useState('');
+  const effectiveOptions = (): Required<RetrievalOptions> => ({
+    ...DEFAULT_RETRIEVAL_OPTIONS,
+    ...(selectedOptions ?? {}),
+  });
+
   /* ---------- ③ 多路检索直连 ---------- */
   const [searchQuery, setSearchQuery] = useState('');
   const [searchTopK, setSearchTopK] = useState(3);
@@ -312,7 +348,11 @@ export default function KnowledgeHub() {
     }
     setSearching(true);
     try {
-      const result = await agentApi.searchKnowledge({ query: searchQuery.trim(), topK: searchTopK });
+      const result = await agentApi.searchKnowledge({
+        query: searchQuery.trim(),
+        topK: searchTopK,
+        ...(selectedOptions ? { retrievalOptions: selectedOptions } : {}),
+      });
       setSearchResults(result.results ?? []);
       if ((result.results ?? []).length === 0) {
         message.info('未检索到相关内容');
@@ -442,6 +482,13 @@ export default function KnowledgeHub() {
               <div className={styles.planItem}>
                 <span className={styles.k}>跳数</span>
                 <span className={styles.v}>{graphResult?.result?.plan?.max_hops ?? '1'}</span>
+              </div>
+              <div className={styles.planItem}>
+                <span className={styles.k}>优化项</span>
+                <span className={styles.v}>
+                  {RETRIEVAL_OPTION_ITEMS.filter((it) => effectiveOptions()[it.key]).map((it) => it.label).join(' / ')}
+                  {optionReason ? `（推荐：${optionReason.slice(0, 28)}…）` : '（默认 .env）'}
+                </span>
               </div>
             </div>
             <div className={styles.stat}>
@@ -671,6 +718,17 @@ export default function KnowledgeHub() {
 
           <div className={styles.panel}>
             <div className={styles.panelHead}><div>多路检索（B1 扩召回 / B2 分解 / B3 HyDE）</div></div>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
+              {RETRIEVAL_OPTION_ITEMS.map((it) => (
+                <Checkbox
+                  key={it.key}
+                  checked={effectiveOptions()[it.key]}
+                  onChange={(e) => setSelectedOptions({ ...effectiveOptions(), [it.key]: e.target.checked })}
+                >
+                  {it.label}
+                </Checkbox>
+              ))}
+            </div>
             <div className={styles.row}>
               <Input placeholder="例如:管道输送阻力偏大怎么办" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onPressEnter={() => void handleSearch()} />
               <InputNumber min={1} max={10} value={searchTopK} onChange={(v) => setSearchTopK(v ?? 3)} style={{ width: 70 }} />

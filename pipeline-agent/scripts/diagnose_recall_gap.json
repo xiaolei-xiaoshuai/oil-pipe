@@ -1,0 +1,457 @@
+{
+  "name": "diagnose_recall_gap",
+  "timestamp": "2026-12-13 14:01:04",
+  "note": "G-E7/OPS-2 召回层解剖：BM25/dense 单腿排名 + 完整 pipeline 排名 + graph 腿 + gold 标注核对 + 内容类型识别。只查不改。",
+  "sparse_chunks": 265,
+  "per_target": {
+    "G-E7": {
+      "query": "年度检修报告里设备维护和安全检查方面有哪些要求？",
+      "gold_docs": [
+        "465e9dd71e50",
+        "93a4535a292e"
+      ],
+      "note_top1_from_eval": "c388140d9d07（管道工程标准与规范）",
+      "bm25": {
+        "top20_count": 20,
+        "gold_rank": {
+          "465e9dd71e50": 10,
+          "93a4535a292e": 5
+        },
+        "top5": [
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 22.8539,
+            "preview": "石油管道运行与操作手册\n4. 参数受控。压力、流量、温度、液位、电流、功率、振动、轴承温度和泄漏报警等关键参数应保持在批准范围内。\n\n5. 预防为主。通过巡检、"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 22.3906,
+            "preview": "石油管道运行与操作手册\n4. 油品泄漏区域严禁启停非防爆设备。\n\n5. 使用电气设备、照明和通信工具应符合防爆要求。\n\n6. 雷雨天气应加强防雷、防静电和电气设"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 21.9039,
+            "preview": "石油管道运行与操作手册\n2. 对能耗长期偏高的管段和泵站开展优化。\n\n3. 对巡检发现的隐患实行闭环管理。\n\n4. 对应急处置暴露的问题修订预案和培训内容。\n\n"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 20.2103,
+            "preview": "石油管道运行与操作手册\n本手册面向真实生产作业场景，不涉及任何软件系统的登录、页面、菜单、按钮或模块操作。手册内容以石油管道运行规律、泵站运行控制、油品输送特性"
+          },
+          {
+            "doc_id": "93a4535a292e",
+            "doc_title": "G-E7-年度检修报告",
+            "score": 18.4839,
+            "preview": "G-E7-年度检修报告 > 某输油管道 2025 年度检修运行分析报告 > 一、故障清单与因果分析 > 2. 机封泄漏导致端面烧蚀\n离心泵机械密封端面出现烧蚀、"
+          }
+        ]
+      },
+      "dense": {
+        "top20_count": 20,
+        "gold_rank": {
+          "465e9dd71e50": 6,
+          "93a4535a292e": 1
+        },
+        "top5": [
+          {
+            "doc_id": "93a4535a292e",
+            "doc_title": "G-E7-年度检修报告",
+            "score": 0.6505,
+            "preview": "任何故障处置应记录：发生时刻、当时流量/温度/粘度三参数、处置动作、\n恢复时长。形成闭环后纳入本库，供下次同类故障快速对照。"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 0.6384,
+            "preview": "5. 检查消防设施、可燃气体报警器、喷淋系统和灭火器材。"
+          },
+          {
+            "doc_id": "93a4535a292e",
+            "doc_title": "G-E7-年度检修报告",
+            "score": 0.618,
+            "preview": "上述处置需符合：管道水力计算按雷诺数-摩阻系数关系（GB/T 某标准）；\n机封冲洗按设备制造商规程；降凝剂投加量按油品凝固点核算。相关标准规范\n应作为处置方案的"
+          },
+          {
+            "doc_id": "93a4535a292e",
+            "doc_title": "G-E7-年度检修报告",
+            "score": 0.616,
+            "preview": "离心泵机械密封端面出现烧蚀、周期性泄漏。\n主要原因：机封冲洗液不足（0.85）；弹簧断裂导致端面贴合不良（0.6）；\n介质含固体颗粒磨损端面（0.3）。\n处置："
+          },
+          {
+            "doc_id": "42fd07518c87",
+            "doc_title": "管道系统故障诊断知识",
+            "score": 0.6103,
+            "preview": "建议配置以下在线监测系统:\n- 压力监测系统\n- 流量监测系统\n- 振动监测系统\n- 温度监测系统\n- 泄漏检测系统"
+          }
+        ]
+      },
+      "pipeline": {
+        "hybrid_rrf_top10_doc_ids": [
+          "93a4535a292e",
+          "3dbf2173b74a",
+          "93a4535a292e",
+          "3dbf2173b74a",
+          "c388140d9d07",
+          "3dbf2173b74a",
+          "465e9dd71e50",
+          "93a4535a292e",
+          "3dbf2173b74a",
+          "93a4535a292e",
+          "42fd07518c87",
+          "465e9dd71e50",
+          "c388140d9d07",
+          "93a4535a292e",
+          "42fd07518c87",
+          "465e9dd71e50",
+          "93a4535a292e",
+          "465e9dd71e50",
+          "93a4535a292e",
+          "93a4535a292e"
+        ],
+        "hybrid_rrf_gold_rank": {
+          "465e9dd71e50": 7,
+          "93a4535a292e": 1
+        },
+        "rerank_top10_doc_ids": [
+          "465e9dd71e50",
+          "93a4535a292e",
+          "3dbf2173b74a",
+          "c388140d9d07",
+          "42fd07518c87"
+        ],
+        "rerank_gold_rank": {
+          "465e9dd71e50": 1,
+          "93a4535a292e": 2
+        },
+        "rerank_latency_sec": 1.52,
+        "graph_triggered": true,
+        "graph_items": [
+          {
+            "type": "graph_edge",
+            "preview": "因果边（相似度 0.678）：G-E7-年度检修报告 --contains--> 二、跨故障共性（重要，供建关系）；关联概念：某输油管道 2025 年度检修运行分析报告、1. 过滤器堵塞导致压差升高、G-E7-年度检修报告",
+            "entities": [
+              "doc::93a4535a292e",
+              "sec::p8f0e3897795d4333"
+            ],
+            "relations": [
+              {
+                "source": "doc::93a4535a292e",
+                "target": "sec::p8f0e3897795d4333",
+                "type": "contains"
+              }
+            ],
+            "community_id": null
+          },
+          {
+            "type": "graph_community",
+            "preview": "社区摘要（相似度 0.533）：本社区涵盖石油管道运行与操作手册、管道工程标准与规范及G-E7-年度检修报告等知识。包含泵站运行优化指南、管道能耗分析案例及某输油管道2025年度检修运行分析报告。涉及诊断方法、达西-魏斯巴赫公式、建立成本函",
+            "entities": [
+              "c0001"
+            ],
+            "relations": [],
+            "community_id": "c0001"
+          },
+          {
+            "type": "graph_edge",
+            "preview": "因果边（相似度 0.662）：G-E7-年度检修报告 --contains--> 10. 标准与规范约束；关联概念：某输油管道 2025 年度检修运行分析报告、1. 过滤器堵塞导致压差升高、G-E7-年度检修报告",
+            "entities": [
+              "doc::93a4535a292e",
+              "sec::p29373869a5c27e7c"
+            ],
+            "relations": [
+              {
+                "source": "doc::93a4535a292e",
+                "target": "sec::p29373869a5c27e7c",
+                "type": "contains"
+              }
+            ],
+            "community_id": null
+          }
+        ],
+        "graph_hits": 3
+      }
+    },
+    "OPS-2": {
+      "query": "泵站出站压力偏低和流量不足分别可能是什么原因，怎么诊断处理？",
+      "gold_docs": [
+        "42fd07518c87"
+      ],
+      "note_top1_from_eval": "7d79437de1c1（泵站出口压力低处置方案）",
+      "bm25": {
+        "top20_count": 20,
+        "gold_rank": {
+          "42fd07518c87": 1
+        },
+        "top5": [
+          {
+            "doc_id": "42fd07518c87",
+            "doc_title": "管道系统故障诊断知识",
+            "score": 22.6373,
+            "preview": "管道系统故障诊断知识 > 1. 常见故障类型 > 1.1 水力故障 > 1.1.2 流量异常\n| 故障现象 | 可能原因 | 诊断方法 | 处理措施 |\n|--"
+          },
+          {
+            "doc_id": "42fd07518c87",
+            "doc_title": "管道系统故障诊断知识",
+            "score": 22.2811,
+            "preview": "管道系统故障诊断知识 > 1. 常见故障类型 > 1.1 水力故障 > 1.1.1 压力异常\n| 故障现象 | 可能原因 | 诊断方法 | 处理措施 |\n|--"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 19.557,
+            "preview": "石油管道运行与操作手册\n6. 再启输前必须重新进行全流程检查和安全确认。\n\n11 常见异常工况处理\n\n11.1 出站压力异常升高\n\n可能原因包括下游阀门未全开或"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 19.0391,
+            "preview": "石油管道运行与操作手册\n压力是石油管道安全运行的核心参数，包括进站压力、出站压力、管段沿程压力和末站压力。压力控制应兼顾管道承压能力、泵安全吸入条件、下游接收要"
+          },
+          {
+            "doc_id": "3dbf2173b74a",
+            "doc_title": "石油管道运行与操作手册",
+            "score": 18.7873,
+            "preview": "石油管道运行与操作手册\n节能运行应建立在安全、可靠和满足输送任务的基础上。运行人员应通过水力状态分析、泵组合优化、压降趋势分析和能耗对比，降低无效压升、阀门节流"
+          }
+        ]
+      },
+      "dense": {
+        "top20_count": 20,
+        "gold_rank": {
+          "42fd07518c87": 2
+        },
+        "top5": [
+          {
+            "doc_id": "7d79437de1c1",
+            "doc_title": "泵站出口压力低处置方案",
+            "score": 0.8006,
+            "preview": "当泵站出口压力下降时，首先检查入口过滤器是否堵塞，其次检查泵叶轮磨损情况；处置：清洗过滤器、更换叶轮。"
+          },
+          {
+            "doc_id": "42fd07518c87",
+            "doc_title": "管道系统故障诊断知识",
+            "score": 0.799,
+            "preview": "| 故障现象 | 可能原因 | 诊断方法 | 处理措施 |\n|---------|---------|---------|---------|\n| 出站压力偏高"
+          },
+          {
+            "doc_id": "0326ea0c8685",
+            "doc_title": "末站进站压头偏低处置",
+            "score": 0.7853,
+            "preview": "末站进站压头偏低时，先排查泵组合工况是否偏离最优，再排查管线摩阻增大。处置：调整泵组合、降低流速。"
+          },
+          {
+            "doc_id": "02b2c1119dd7",
+            "doc_title": "泵站运行优化指南",
+            "score": 0.756,
+            "preview": "- **单泵故障**: 启用备用泵，调整运行方案\n- **站内全停**: 启动越站阀，保持管道畅通\n- **紧急减压**: 开启泄压阀，防止超压"
+          },
+          {
+            "doc_id": "a5aec2d72c8f",
+            "doc_title": "管道能耗分析案例",
+            "score": 0.7516,
+            "preview": "- 总输量不能降低超过20%\n- 其他站不能超压运行\n- 需在30分钟内完成调整"
+          }
+        ]
+      },
+      "pipeline": {
+        "hybrid_rrf_top10_doc_ids": [
+          "42fd07518c87",
+          "42fd07518c87",
+          "1c5ae7d0a475",
+          "3dbf2173b74a",
+          "3dbf2173b74a",
+          "465e9dd71e50",
+          "7d79437de1c1",
+          "0326ea0c8685",
+          "02b2c1119dd7",
+          "a5aec2d72c8f",
+          "a5aec2d72c8f",
+          "42fd07518c87",
+          "1c5ae7d0a475",
+          "02b2c1119dd7",
+          "a5aec2d72c8f",
+          "02b2c1119dd7",
+          "465e9dd71e50",
+          "42fd07518c87",
+          "02b2c1119dd7",
+          "c388140d9d07"
+        ],
+        "hybrid_rrf_gold_rank": {
+          "42fd07518c87": 1
+        },
+        "rerank_top10_doc_ids": [
+          "1c5ae7d0a475",
+          "7d79437de1c1",
+          "0326ea0c8685",
+          "42fd07518c87",
+          "3dbf2173b74a",
+          "a5aec2d72c8f",
+          "465e9dd71e50",
+          "93a4535a292e",
+          "02b2c1119dd7"
+        ],
+        "rerank_gold_rank": {
+          "42fd07518c87": 4
+        },
+        "rerank_latency_sec": 1.08,
+        "graph_triggered": true,
+        "graph_items": [
+          {
+            "type": "graph_edge",
+            "preview": "因果边（相似度 0.752）：泵站出口压力低处置方案 --contains--> 泵站出口压力低处置方案；关联概念：泵站出口压力低处置方案、当泵站出口压力下降时",
+            "entities": [
+              "doc::7d79437de1c1",
+              "sec::p5d22d005ef5eac4e"
+            ],
+            "relations": [
+              {
+                "source": "doc::7d79437de1c1",
+                "target": "sec::p5d22d005ef5eac4e",
+                "type": "contains"
+              }
+            ],
+            "community_id": null
+          },
+          {
+            "type": "graph_community",
+            "preview": "社区摘要（相似度 0.6634）：根据《输油管道工程设计规范》，在监控flow_rate与outlet_pressure时，若出现泵站出口压力持续下降，可能引发泵叶轮磨损，进而导致管道结蜡阻力增大、油品粘度升高及密封泄漏。针对此类问题，可采",
+            "entities": [
+              "c0002"
+            ],
+            "relations": [],
+            "community_id": "c0002"
+          },
+          {
+            "type": "graph_edge",
+            "preview": "因果边（相似度 0.732）：故障「泵站出口压力持续下降」的处置：更换泵叶轮；关联概念：更换泵叶轮、叶轮修复、泵叶轮磨损",
+            "entities": [
+              "cause_001",
+              "sol_001"
+            ],
+            "relations": [
+              {
+                "source": "cause_001",
+                "target": "sol_001",
+                "type": "solved_by"
+              }
+            ],
+            "community_id": null
+          }
+        ],
+        "graph_hits": 3
+      }
+    }
+  },
+  "doc_comparison": {
+    "7d79437de1c1": {
+      "doc_id": "7d79437de1c1",
+      "title": "泵站出口压力低处置方案",
+      "file_name": "泵站出口压力低处置方案-20261009083020924787.md",
+      "category": "cases",
+      "source": "ingest-smoke-001",
+      "content_type": {
+        "category": "cases",
+        "title": "泵站出口压力低处置方案",
+        "file_name": "泵站出口压力低处置方案-20261009083020924787.md",
+        "content_type": "文段型",
+        "table_rows": 0,
+        "char_len": 51,
+        "file_path": "/Users/Admin/Desktop/oil-pipe/pipeline-agent/knowledge_base/cases/泵站出口压力低处置方案-20261009083020924787.md",
+        "first_300": "当泵站出口压力下降时，首先检查入口过滤器是否堵塞，其次检查泵叶轮磨损情况；处置：清洗过滤器、更换叶轮。"
+      }
+    },
+    "42fd07518c87": {
+      "doc_id": "42fd07518c87",
+      "title": "管道系统故障诊断知识",
+      "file_name": "fault_diagnosis.md",
+      "category": "operations",
+      "source": "legacy_import",
+      "content_type": {
+        "category": "operations",
+        "title": "管道系统故障诊断知识",
+        "file_name": "fault_diagnosis.md",
+        "content_type": "表格型",
+        "table_rows": 28,
+        "char_len": 4085,
+        "file_path": "/Users/Admin/Desktop/oil-pipe/pipeline-agent/knowledge_base/operations/fault_diagnosis.md",
+        "first_300": "# 管道系统故障诊断知识\n\n## 1. 常见故障类型\n\n### 1.1 水力故障\n\n#### 1.1.1 压力异常\n\n| 故障现象 | 可能原因 | 诊断方法 | 处理措施 |\n|---------|---------|---------|---------|\n| 出站压力偏高 | 下游阻力增大 | 检查沿线阀门开度 | 调整阀门，清管 |\n| 出站压力偏低 | 泵效率下降 | 检测泵性能曲线 | 检修或更换泵 |\n| 进站压力过低 | 上游供液不足 | 检查上游站运行 | 调整上游输量 |\n| 压力波动大 | 气蚀或气阻 | 检查吸入压力 | 提高吸入压头 |\n\n#### 1.1.2 流量异"
+      }
+    },
+    "465e9dd71e50": {
+      "doc_id": "465e9dd71e50",
+      "title": "某输油管道 2025 年度检修运行分析报告",
+      "file_name": "G-E7-年度检修报告-202610110000000003.md",
+      "category": "cases",
+      "source": "legacy_import",
+      "content_type": {
+        "category": "cases",
+        "title": "某输油管道 2025 年度检修运行分析报告",
+        "file_name": "G-E7-年度检修报告-202610110000000003.md",
+        "content_type": "文段型",
+        "table_rows": 0,
+        "char_len": 5760,
+        "file_path": "/Users/Admin/Desktop/oil-pipe/pipeline-agent/knowledge_base/cases/G-E7-年度检修报告-202610110000000003.md",
+        "first_300": "# 某输油管道 2025 年度检修运行分析报告\n\n本报告汇总某 120 公里输油管道 2025 年 11 月至 2026 年 3 月检修季的运行数据，\n按故障因果整理，供来年检修规划与 RAG 知识库使用。管道输送 90# 航空煤油，\n设计流量 1200 m³/h，末站设计进站压力 1.0 MPa。\n\n## 一、故障清单与因果分析\n\n### 1. 过滤器堵塞导致压差升高\n\n某泵站入口过滤器压差从 0.15 MPa 升到 0.42 MPa 后触发报警。\n主要原因：过滤器滤网堵塞（重要度 0.9，占该故障发生比例最高）；上游管道\n带水导致介质乳化（0.6）；滤网本身选型偏细（0.4）。\n处置：在线"
+      }
+    },
+    "93a4535a292e": {
+      "doc_id": "93a4535a292e",
+      "title": "G-E7-年度检修报告",
+      "file_name": "G-E7-年度检修报告-20261210160754516365.md",
+      "category": "cases",
+      "source": "distill",
+      "content_type": {
+        "category": "cases",
+        "title": "G-E7-年度检修报告",
+        "file_name": "G-E7-年度检修报告-20261210160754516365.md",
+        "content_type": "文段型",
+        "table_rows": 0,
+        "char_len": 3813,
+        "file_path": "/Users/Admin/Desktop/oil-pipe/pipeline-agent/knowledge_base/cases/G-E7-年度检修报告-20261210160754516365.md",
+        "first_300": "# 某输油管道 2025 年度检修运行分析报告\n\n本报告汇总某 120 公里输油管道 2025 年 11 月至 2026 年 3 月检修季的运行数据，\n按故障因果整理，供来年检修规划与 RAG 知识库使用。管道输送 90# 航空煤油，\n设计流量 1200 m³/h，末站设计进站压力 1.0 MPa。\n\n## 一、故障清单与因果分析\n\n### 1. 过滤器堵塞导致压差升高\n\n某泵站入口过滤器压差从 0.15 MPa 升到 0.42 MPa 后触发报警。\n主要原因：过滤器滤网堵塞（重要度 0.9，占该故障发生比例最高）；上游管道\n带水导致介质乳化（0.6）；滤网本身选型偏细（0.4）。\n处置：在线"
+      }
+    },
+    "c388140d9d07": {
+      "doc_id": "c388140d9d07",
+      "title": "管道工程标准与规范",
+      "file_name": "pipeline_standards.md",
+      "category": "standards",
+      "source": "legacy_import",
+      "content_type": {
+        "category": "standards",
+        "title": "管道工程标准与规范",
+        "file_name": "pipeline_standards.md",
+        "content_type": "表格型",
+        "table_rows": 42,
+        "char_len": 2951,
+        "file_path": "/Users/Admin/Desktop/oil-pipe/pipeline-agent/knowledge_base/standards/pipeline_standards.md",
+        "first_300": "# 管道工程标准与规范\n\n## 1. 设计标准\n\n### 1.1 管道设计压力\n\n根据《输油管道工程设计规范》(GB 50253)：\n\n| 管道等级 | 设计压力范围 (MPa) |\n|---------|-------------------|\n| 低压管道 | ≤ 1.6 |\n| 中压管道 | 1.6 ~ 4.0 |\n| 高压管道 | 4.0 ~ 10.0 |\n| 超高压管道 | > 10.0 |\n\n### 1.2 管道流速限制\n\n- **最小流速**: 0.5 m/s（防止蜡沉积）\n- **经济流速**: 1.0 ~ 2.0 m/s\n- **最大流速**: 3.0 m/s（防止管道冲蚀）"
+      }
+    }
+  },
+  "elapsed_sec": 9.9,
+  "conclusions": {
+    "OPS-2": {
+      "root_cause": "rerank排序漏（非召回层漏）：BM25 gold=1, dense gold=2, hybrid RRF gold=1, 但 rerank 后 gold=4（被 1c5ae7d0a475/7d79437de1c1 压到第4）。max_docs=2 时 gold 落出 top-2。",
+      "gold_vs_top2": "7d79437de1c1(泵站出口压力低处置方案, cases, 1句处置) 与 gold 42fd07518c87(管道系统故障诊断知识 fault_diagnosis.md, operations, 表格型故障诊断) 不是同一篇文档的不同chunk，是两篇不同文档、不同类别。top2 7d7943 只覆盖'出口压力低'一个现象，未覆盖'流量不足'，故 rerank 判它比 gold 表格更全。",
+      "graph": "graph腿触发(边+社区), 但 graph 命中的是 7d7943/cases 因果链, 未把 gold 42fd0751 顶上去。",
+      "content_type": "gold=表格型(fault_diagnosis.md), 7d7943=文段型(1句)。"
+    },
+    "G-E7": {
+      "root_cause": "召回层+gold标注粒度双重问题。(a)SelfQuery 把该问题误抽 category=standards, 过滤后 hybrid 候选池只剩 standards/ops 文档, gold(cases) 被过滤层挡掉; (b)即便不过滤, dense gold 465e9dd7=6/93a4535a=1 尚可, 但 gold 两份(465e9dd7 与 93a4535a)内容高度重复(同一份2025检修报告, 1011原始版+1210蒸馏版), 标注粒度偏粗。",
+      "gold_vs_top1": "top1 c388140d9d07(管道工程标准与规范 pipeline_standards.md, standards, 表格型) vs gold 465e9dd7/93a4535a(某输油管道2025年度检修报告, cases, 文段型)。两者都不是'设备维护/安全检查'主题——gold 检修报告全文无'设备维护/安全检查/维护/安全'字样, 而是故障因果分析。属'文档类型混淆'：模型把'检修报告'的'要求'误关联到'标准规范'类。",
+      "graph": "graph腿触发(边命中 G-E7-年度检修报告 contains 边), 但边腿种子是 gold doc, 补召回方向正确, 只是被 category 过滤/rerank 顶掉。",
+      "content_type": "gold=文段型(年度检修报告, 因果分析); top1 c388140d=表格型(pipeline_standards.md 维护标准/检测周期表格)。",
+      "evidence": "完整pipeline运行时 SelfQuery 抽出 category=standards 过滤(日志), gold(cases类)被过滤层挡掉; 单腿hybrid/dense无过滤时 gold dense rank=1/6, 说明漏检主因是过滤层而非向量模型。"
+    }
+  },
+  "root_cause_verdict": {
+    "OPS-2": "rerank 排序漏 + max_docs=2 截断。召回层(BM25/dense/hybrid)都召得到 gold, 不需换向量模型; 靠 C/D 可部分救: D 元数据过滤(把 cases 处置类与 operations 故障诊断类区分) 或 放宽 max_docs。",
+    "G-E7": "SelfQuery category=standards 误过滤 + gold 标注粒度粗(两份重复文档)。靠 D(元数据: cases vs standards 区分) + 修 SelfQuery 误判 可救; 换向量模型收益有限(dense 本已 rank1/6)。"
+  },
+  "repro_note": "OPS-2 rerank 单腿(无category过滤) gold=4; G-E7 需开 SelfQuery 才会被 standards 过滤。诊断脚本单腿走 use_hybrid 不走 pipeline 过滤层。"
+}

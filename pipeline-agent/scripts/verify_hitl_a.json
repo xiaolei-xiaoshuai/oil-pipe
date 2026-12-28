@@ -1,0 +1,139 @@
+{
+  "name": "verify_hitl_a",
+  "timestamp": "2026-12-13 13:55:54",
+  "note": "A 项验证：_hitl_timeout_seconds() 下限 max(0,·)，.env=5 真生效；复用 verify_prod_config.py 14 条逻辑，结果存 verify_hitl_a.json",
+  "config": {
+    "question_refine_hitl_timeout_env_raw": "5",
+    "question_refine_hitl_timeout_effective": 5,
+    "RAG_MAX_DOCS_IN_CONTEXT": 2,
+    "RAG_QUESTION_REFINE": true,
+    "RAG_AUTO_ROUTE": true,
+    "RAG_USE_RERANKING": true
+  },
+  "first_sample_hitl_log_lines": [
+    "2026-12-13 13:50:47.585 | INFO     | src.rag.question_refiner:_refine_loop:360 | QuestionRefiner: 问题不完整，触发 HITL 反问",
+    "2026-12-13 13:50:52.643 | WARNING  | src.rag.question_refiner:_refine_loop:378 | QuestionRefiner HITL 超时（第 1 轮），降级跳过"
+  ],
+  "hitl_timeout_in_logs": true,
+  "recall": 0.8571428571428571,
+  "precision": 0.6785714285714286,
+  "f1": 0.7574750830564785,
+  "top1_hits": 11,
+  "avg_latency": 22.415471298354014,
+  "max_latency": 38.48691987991333,
+  "errors": 0,
+  "per_sample": [
+    {
+      "sample_id": "G-E1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "2b37f768c840",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E2",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "04430bda72fa",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E3",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "f10556fa8a41",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E4",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E5",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "56b057bf88c6",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E6",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "bc8ddc028bf4",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E7",
+      "recall": 0.0,
+      "precision": 0.0,
+      "top1": "c388140d9d07",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "OPS-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "02b2c1119dd7",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "OPS-2",
+      "recall": 0.0,
+      "precision": 0.0,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "FML-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "FML-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "STD-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "c388140d9d07",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "CASE-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "02b2c1119dd7",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "CASE-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "f58cedd31e16",
+      "hit_top1": true
+    }
+  ],
+  "comparison_with_prev": {
+    "prev_recall": 0.8571428571428571,
+    "prev_precision": 0.6785714285714286,
+    "prev_f1": 0.7574750830564785,
+    "prev_top1_hits": 12,
+    "prev_avg_latency": 51.37285690648215,
+    "prev_max_latency": 63.403173208236694,
+    "prev_errors": 0,
+    "delta_f1": 0.0,
+    "delta_precision": 0.0,
+    "delta_recall": 0.0,
+    "delta_avg_latency": -28.957385608128135,
+    "note": "上次 verify_prod_config_hitl5_maxdocs2.json：HITL_TIMEOUT .env=5 但代码 max(30,·) 钳到 30s，max_docs=2"
+  }
+}

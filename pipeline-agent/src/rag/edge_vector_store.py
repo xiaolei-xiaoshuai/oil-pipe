@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from src.paths import resolve_kb_root
 from src.utils import logger
 
 
@@ -250,7 +251,7 @@ def upsert_edge_vectors(records: List[Dict[str, Any]]) -> int:
         ],
     }
     try:
-        path = Path("knowledge_base") / ".registry" / "graph_edges.json"
+        path = resolve_kb_root() / ".registry" / "graph_edges.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
@@ -328,7 +329,7 @@ def _score_against_vec(
 def _load_edge_records() -> List[Dict[str, Any]]:
     from pathlib import Path
 
-    path = Path("knowledge_base") / ".registry" / "graph_edges.json"
+    path = resolve_kb_root() / ".registry" / "graph_edges.json"
     if not path.exists():
         return []
     try:

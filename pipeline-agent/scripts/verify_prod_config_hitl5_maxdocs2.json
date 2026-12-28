@@ -1,0 +1,174 @@
+{
+  "name": "prod_config_hitl5_maxdocs2",
+  "timestamp": "2026-12-13 13:37:00",
+  "note": "HITL_TIMEOUT=5(.env) + MAX_DOCS=2(.env)，本地 Gemma4+MilvusLite bridge+Redis；未 override 任何开关",
+  "recall": 0.8571428571428571,
+  "precision": 0.6785714285714286,
+  "f1": 0.7574750830564785,
+  "top1_hits": 12,
+  "avg_latency": 51.37285690648215,
+  "max_latency": 63.403173208236694,
+  "errors": 0,
+  "per_sample": [
+    {
+      "sample_id": "G-E1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "2b37f768c840",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E2",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "04430bda72fa",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E3",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "f10556fa8a41",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E4",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E5",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "56b057bf88c6",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E6",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "bc8ddc028bf4",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E7",
+      "recall": 0.0,
+      "precision": 0.0,
+      "top1": "c388140d9d07",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "OPS-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "02b2c1119dd7",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "OPS-2",
+      "recall": 0.0,
+      "precision": 0.0,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "FML-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "FML-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "STD-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "c388140d9d07",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "CASE-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "a5aec2d72c8f",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "CASE-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "f58cedd31e16",
+      "hit_top1": true
+    }
+  ],
+  "top2_trace": {
+    "G-E7": {
+      "query": "年度检修报告里设备维护和安全检查方面有哪些要求？",
+      "gold_docs": [
+        "465e9dd71e50",
+        "93a4535a292e"
+      ],
+      "top2": [
+        {
+          "rank": 1,
+          "doc_id": "c388140d9d07",
+          "doc_title": "管道工程标准与规范",
+          "source": "knowledge_base/standards/pipeline_standards.md",
+          "score": 0.528
+        }
+      ]
+    },
+    "OPS-2": {
+      "query": "泵站出站压力偏低和流量不足分别可能是什么原因，怎么诊断处理？",
+      "gold_docs": [
+        "42fd07518c87"
+      ],
+      "top2": [
+        {
+          "rank": 1,
+          "doc_id": "1c5ae7d0a475",
+          "doc_title": "泵站出口压力持续下降根因处置规程（G-E4）",
+          "source": "knowledge_base/cases/G-E4-泵站出口压力下降根因处置-20261011120000000004.md",
+          "score": 0.7304
+        },
+        {
+          "rank": 2,
+          "doc_id": "7d79437de1c1",
+          "doc_title": "泵站出口压力低处置方案",
+          "source": "ingest-smoke-001",
+          "score": 0.7304
+        }
+      ]
+    },
+    "CASE-1": {
+      "query": "长输管道在输量下降后怎么做水力优化和泵组调整？",
+      "gold_docs": [
+        "a5aec2d72c8f"
+      ],
+      "top2": [
+        {
+          "rank": 1,
+          "doc_id": "a5aec2d72c8f",
+          "doc_title": "管道能耗分析案例",
+          "source": "knowledge_base/cases/case_studies.md",
+          "score": 0.7294
+        },
+        {
+          "rank": 2,
+          "doc_id": "02b2c1119dd7",
+          "doc_title": "泵站运行优化指南",
+          "source": "knowledge_base/operations/pump_optimization.md",
+          "score": 0.729
+        }
+      ]
+    }
+  }
+}

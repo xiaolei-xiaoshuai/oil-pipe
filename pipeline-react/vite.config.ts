@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   return {
   plugins: [react()],
   server: {
+    host: '127.0.0.1',
     proxy: {
       '/auth': {
         target: gatewayTarget,
@@ -45,11 +46,11 @@ export default defineConfig(({ mode }) => {
         changeOrigin: true,
       },
       '/api/v1': {
-        target: 'http://127.0.0.1:8100',
+        target: 'http://127.0.0.1:8101',
         changeOrigin: true,
       },
       '/api/v2': {
-        target: 'http://127.0.0.1:8100',
+        target: 'http://127.0.0.1:8101',
         changeOrigin: true,
       },
     },

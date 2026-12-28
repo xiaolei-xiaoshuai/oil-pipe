@@ -326,8 +326,19 @@ export interface KnowledgeSearchResponse {
     decision_reason?: string;
     quality_reason?: string;
     num_results?: number;
+    retrieval_options?: Record<string, string>;
     [key: string]: unknown;
   };
+}
+
+/** 单次查询级检索优化勾选项（对应真实生效开关） */
+export interface RetrievalOptions {
+  rerank?: boolean;
+  graph?: boolean;
+  refine?: boolean;
+  multi?: boolean;
+  decompose?: boolean;
+  hyde?: boolean;
 }
 
 /** 对话入口 LLM 自动路由（/knowledge/auto-route） */
@@ -336,6 +347,8 @@ export interface AutoRouteResponse {
   reason: string;
   graph?: unknown;
   sources?: { doc_id: string; doc_title: string; score: number }[];
+  recommended_options?: RetrievalOptions;
+  option_reason?: string;
 }
 
 export interface KnowledgeDocumentListPayload {

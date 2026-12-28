@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Set
 
 import networkx as nx
 from sqlalchemy import text
+from src.paths import PROJECT_ROOT, resolve_kb_root
 from src.tools.database_tools import get_engine
 from src.utils import logger
 
@@ -42,7 +43,7 @@ class KnowledgeGraphBuilder:
     """Build and query pipeline-domain knowledge graph."""
 
     DEFAULT_DATA_DIR = Path(__file__).parent / "data"
-    DEFAULT_DOCUMENT_GRAPH_PATH = Path("knowledge_base") / ".registry" / "document_graph.json"
+    DEFAULT_DOCUMENT_GRAPH_PATH = resolve_kb_root() / ".registry" / "document_graph.json"
 
     def __init__(self) -> None:
         self.graph = nx.DiGraph()
@@ -54,20 +55,27 @@ class KnowledgeGraphBuilder:
     def build_from_data(
         self,
         data_dir: str = "src/knowledge_graph/data",
-        document_graph_path: str = "knowledge_base/.registry/document_graph.json",
+        document_graph_path: Optional[str] = None,
     ) -> None:
         """Build graph from local JSON files."""
 
         self.graph.clear()
         data_path = Path(data_dir)
+        if not data_path.is_absolute():
+            data_path = PROJECT_ROOT / data_path
+        if document_graph_path is None:
+            document_graph_path = str(self.DEFAULT_DOCUMENT_GRAPH_PATH)
+        document_path = Path(document_graph_path)
+        if not document_path.is_absolute():
+            document_path = PROJECT_ROOT / document_path
         self._load_equipment_data(data_path / "equipment.json")
         self._load_fault_causal_data(data_path / "fault_causal.json")
         self._load_standards_data(data_path / "standards.json")
-        self._load_document_graph(Path(document_graph_path))
+        self._load_document_graph(document_path)
         self._built = True
         self._data_dir = str(data_path)
-        self._document_graph_path = str(Path(document_graph_path))
-        self._document_graph_revision = self._read_document_graph_revision(Path(document_graph_path))
+        self._document_graph_path = str(document_path)
+        self._document_graph_revision = self._read_document_graph_revision(document_path)
         logger.info(f"Knowledge graph built: nodes={self.graph.number_of_nodes()}, edges={self.graph.number_of_edges()}")
         self.sync_to_database(clear_existing=True)
 

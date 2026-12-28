@@ -185,7 +185,13 @@ class Settings(BaseSettings):
     RAG_USE_RERANKING: bool = Field(default=True)
     HYPE_QUESTIONS_PER_CHUNK: int = Field(default=3)
     RERANKER_MODEL: str = Field(default="gte-rerank")
-    RERANKER_THRESHOLD: float = Field(default=0.5)
+    RERANKER_THRESHOLD: float = Field(
+        default=0.3,
+        description=(
+            "rerank 归一化分硬过滤阈值（sigmoid(logit)）。bge-reranker-base 对中文长文档"
+            "常给负 logit，0.5(=logit 0) 实测会把 10 个候选滤到只剩 1-3 个，故放宽到 0.3。"
+        ),
+    )
     RERANKER_MODE: Literal["api", "local", "llm"] = Field(
         default="api",
         description="api=DashScope gte-rerank; local=本地BGE模型; llm=用LLM打分",
@@ -245,6 +251,17 @@ class Settings(BaseSettings):
     RAG_HITL_CONFIDENCE_THRESHOLD: float = Field(
         default=0.5,
         description="HITL 触发阈值：LLM 置信度低于此值时自动触发 HITL 弹窗（C 规则，保守默认）",
+    )
+    RAG_DIVERSIFY_BY_DOC: bool = Field(
+        default=True,
+        description="后检索来源多样性：最终 sources 中每篇文档最多保留得分最高的一块，"
+        "避免同文档多块挤占 top-k 拉低 precision；不影响 CRAG 质量评估与上下文；"
+        "设 false 可回退旧行为做 A/B",
+    )
+    RAG_DECOMPOSE_MAX_DOCS: int = Field(
+        default=15,
+        description="B2 问题分解分路精排后的自适应席位上限：按子问题数×每路 5 块扩展，"
+        "并受此上限约束；简单题不走分解，仍按 RAG_FINAL_K，不受影响",
     )
 
     # ===== Knowledge Base Ingestion =====

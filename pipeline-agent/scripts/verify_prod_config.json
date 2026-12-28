@@ -1,0 +1,322 @@
+{
+  "name": "prod_config",
+  "timestamp": "2026-12-13 22:14:06",
+  "note": "load_dotenv 读 .env，不手动 override 任何组件开关（SKIP_STARTUP_WARMUP 除外）",
+  "config": {
+    "RAG_MULTI_QUERY": false,
+    "RAG_DECOMPOSE": false,
+    "RAG_HYDE": false,
+    "RAG_GRAPH_COMMUNITY": true,
+    "RAG_GRAPH_EDGE_VECTORS": true,
+    "RAG_USE_RERANKING": true,
+    "RAG_MAX_DOCS_IN_CONTEXT": 8,
+    "RAG_QUESTION_REFINE": true,
+    "RAG_AUTO_ROUTE": true,
+    "RAG_USE_RELEVANCE_FEEDBACK": true,
+    "RAG_LLM_EXTRACT": true,
+    "RAG_DISTILL_EXPERT_GRAPH": true,
+    "RAG_SELF_QUERY": true,
+    "RAG_CONTEXT_COMPRESS": true,
+    "reranker": {
+      "enabled": true,
+      "model": "BAAI/bge-reranker-base",
+      "threshold": 0.5
+    }
+  },
+  "recall": 0.9285714285714286,
+  "precision": 0.6607142857142857,
+  "f1": 0.7720706260032103,
+  "top1_hits": 13,
+  "avg_latency": 37.46512576511928,
+  "max_latency": 67.99017190933228,
+  "errors": 0,
+  "per_sample": [
+    {
+      "sample_id": "G-E1",
+      "recall": 1.0,
+      "precision": 0.3333333333333333,
+      "top1": "2b37f768c840",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E2",
+      "recall": 1.0,
+      "precision": 0.25,
+      "top1": "04430bda72fa",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E3",
+      "recall": 1.0,
+      "precision": 0.25,
+      "top1": "f10556fa8a41",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E4",
+      "recall": 1.0,
+      "precision": 0.25,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E5",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "56b057bf88c6",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E6",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "bc8ddc028bf4",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "G-E7",
+      "recall": 1.0,
+      "precision": 0.6666666666666666,
+      "top1": "465e9dd71e50",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "OPS-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "02b2c1119dd7",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "OPS-2",
+      "recall": 0.0,
+      "precision": 0.0,
+      "top1": "1c5ae7d0a475",
+      "hit_top1": false
+    },
+    {
+      "sample_id": "FML-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "FML-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "228841109a14",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "STD-1",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "c388140d9d07",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "CASE-1",
+      "recall": 1.0,
+      "precision": 0.5,
+      "top1": "a5aec2d72c8f",
+      "hit_top1": true
+    },
+    {
+      "sample_id": "CASE-2",
+      "recall": 1.0,
+      "precision": 1.0,
+      "top1": "f58cedd31e16",
+      "hit_top1": true
+    }
+  ],
+  "causal_traces": {
+    "G-E4": {
+      "query": "泵站出口压力数小时内持续下降、流量不变，根因是什么、怎么处置？",
+      "top5": [
+        {
+          "rank": 1,
+          "doc_id": "1c5ae7d0a475",
+          "doc_title": "泵站出口压力持续下降根因处置规程（G-E4）",
+          "source": "knowledge_base/cases/G-E4-泵站出口压力下降根因处置-20261011120000000004.md",
+          "category": "cases",
+          "score": 0.731,
+          "is_graph": false
+        },
+        {
+          "rank": 2,
+          "doc_id": "93a4535a292e",
+          "doc_title": "G-E7-年度检修报告",
+          "source": "distill",
+          "category": "cases",
+          "score": 0.7308,
+          "is_graph": false
+        },
+        {
+          "rank": 3,
+          "doc_id": "465e9dd71e50",
+          "doc_title": "某输油管道 2025 年度检修运行分析报告",
+          "source": "knowledge_base/cases/G-E7-年度检修报告-202610110000000003.md",
+          "category": "cases",
+          "score": 0.7307,
+          "is_graph": false
+        },
+        {
+          "rank": 4,
+          "doc_id": "7d79437de1c1",
+          "doc_title": "泵站出口压力低处置方案",
+          "source": "ingest-smoke-001",
+          "category": "cases",
+          "score": 0.7305,
+          "is_graph": false
+        },
+        {
+          "rank": 5,
+          "doc_id": "graph_1",
+          "doc_title": "知识图谱推理结果",
+          "source": "knowledge_graph",
+          "category": "graph",
+          "score": 0.794,
+          "is_graph": true
+        }
+      ],
+      "graph_items": [
+        {
+          "doc_id": "graph_1",
+          "source": "knowledge_graph",
+          "preview": "因果边（相似度 0.794）：故障「泵站出口压力持续下降」的处置：更换密封件；关联概念：更换密封件、泵站出口压力持续下降、密封泄漏"
+        },
+        {
+          "doc_id": "graph_2",
+          "source": "knowledge_graph",
+          "preview": "社区摘要（相似度 0.7302）：根据《输油管道工程设计规范》，在监控flow_rate与outlet_pressure时，若出现泵站出口压力持续下降，可能引发泵叶轮磨损，进而导致管道结蜡阻力增大、油品粘度升高及密封泄漏。针对此类问题，可采"
+        },
+        {
+          "doc_id": "graph_3",
+          "source": "knowledge_graph",
+          "preview": "因果边（相似度 0.79）：故障「泵站出口压力持续下降」的处置：加注降凝剂；关联概念：清管作业、加注降凝剂、管道结蜡阻力增大"
+        }
+      ],
+      "graph_results_count": 3,
+      "planned_routes": [
+        "hybrid",
+        "graph"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "medium",
+          "continue_next": true,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        },
+        {
+          "route": "graph",
+          "reason": "问题包含因果/关系/规范等图谱信号",
+          "result_count": 3,
+          "quality_after": "medium",
+          "continue_next": false,
+          "details": {
+            "graph_results": 3,
+            "graph_results_total": 3
+          }
+        }
+      ],
+      "should_fallback": false,
+      "retrieval_quality": "medium"
+    },
+    "G-E5": {
+      "query": "集输管道水合物冰堵有哪些形成条件、征兆和处置方法？",
+      "top5": [
+        {
+          "rank": 1,
+          "doc_id": "56b057bf88c6",
+          "doc_title": "集输管道水合物堵塞成因判断预防与处置",
+          "source": "knowledge_base/cases/水合物堵塞处置-测试-20261011.md",
+          "category": "cases",
+          "score": 0.7309,
+          "is_graph": false
+        }
+      ],
+      "graph_items": [],
+      "graph_results_count": 0,
+      "planned_routes": [
+        "hybrid"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "high",
+          "continue_next": false,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        }
+      ],
+      "should_fallback": false,
+      "retrieval_quality": "high"
+    },
+    "CASE-1": {
+      "query": "长输管道在输量下降后怎么做水力优化和泵组调整？",
+      "top5": [
+        {
+          "rank": 1,
+          "doc_id": "a5aec2d72c8f",
+          "doc_title": "管道能耗分析案例",
+          "source": "knowledge_base/cases/case_studies.md",
+          "category": "cases",
+          "score": 0.7287,
+          "is_graph": false
+        },
+        {
+          "rank": 2,
+          "doc_id": "f58cedd31e16",
+          "doc_title": "管道能耗优化案例集",
+          "source": "knowledge_base/cases/energy_optimization_cases.md",
+          "category": "cases",
+          "score": 0.7225,
+          "is_graph": false
+        }
+      ],
+      "graph_items": [],
+      "graph_results_count": 0,
+      "planned_routes": [
+        "hybrid"
+      ],
+      "agentic_trace": [
+        {
+          "route": "hybrid",
+          "reason": "知识问答默认先走混合检索",
+          "result_count": 5,
+          "quality_after": "high",
+          "continue_next": false,
+          "details": {
+            "hybrid_candidates": 10,
+            "reranked_results": 5
+          }
+        }
+      ],
+      "should_fallback": false,
+      "retrieval_quality": "high"
+    }
+  },
+  "comparison_with_old": {
+    "old_recall": 1.0,
+    "old_precision": 0.5952380952380951,
+    "old_f1": 0.7462686567164178,
+    "old_avg_latency": 11.169258986200605,
+    "old_max_latency": 19.00046992301941,
+    "delta_f1": 0.02580196928679246,
+    "delta_precision": 0.06547619047619058,
+    "delta_recall": -0.0714285714285714,
+    "delta_avg_latency": 26.29586677891868,
+    "note": "旧 ablation_rerank_graph.json 为手动 override 入库干扰开关 + max_docs=5 的消融配置"
+  }
+}

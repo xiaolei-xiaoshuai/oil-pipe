@@ -1,0 +1,305 @@
+{
+  "cases": [
+    {
+      "id": "C1",
+      "name": "冬季复合故障（过滤器+冰堵+压力输量异常）",
+      "gold": 4,
+      "core": 2,
+      "points": 6,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.333,
+          "point_hit": 2,
+          "latency": 17.88
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 3,
+          "latency": 14.78
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.5,
+          "point_hit": 5,
+          "latency": 16.69
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.333,
+          "point_hit": 2,
+          "latency": 10.44
+        },
+        "all_on(全开增强)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 3,
+          "latency": 15.18
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "name": "机封抢修后并发异常（温升+冲洗线+叶轮磨损）",
+      "gold": 3,
+      "core": 2,
+      "points": 6,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.5,
+          "point_hit": 6,
+          "latency": 20.02
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 6,
+          "latency": 26.99
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.667,
+          "point_hit": 6,
+          "latency": 23.6
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 2,
+          "gold_hit": 2,
+          "real_precision": 0.5,
+          "point_hit": 6,
+          "latency": 20.99
+        },
+        "all_on(全开增强)": {
+          "core_hit": 1,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 6,
+          "latency": 26.7
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "name": "摩阻+能耗+末站压头+雷诺数+清蜡+泵组优化",
+      "gold": 4,
+      "core": 2,
+      "points": 7,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 6,
+          "latency": 9.44
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 1,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 7,
+          "latency": 14.55
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 6,
+          "latency": 15.21
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 6,
+          "latency": 10.42
+        },
+        "all_on(全开增强)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 0.6,
+          "point_hit": 7,
+          "latency": 17.4
+        }
+      }
+    },
+    {
+      "id": "C4",
+      "name": "年度检修报告与故障案例的预防性维护对照",
+      "gold": 4,
+      "core": 2,
+      "points": 6,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 1.0,
+          "point_hit": 6,
+          "latency": 47.54
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 2,
+          "gold_hit": 3,
+          "real_precision": 0.6,
+          "point_hit": 4,
+          "latency": 51.13
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 1.0,
+          "point_hit": 6,
+          "latency": 62.93
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 1.0,
+          "point_hit": 6,
+          "latency": 57.14
+        },
+        "all_on(全开增强)": {
+          "core_hit": 2,
+          "gold_hit": 3,
+          "real_precision": 0.6,
+          "point_hit": 4,
+          "latency": 66.67
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "name": "口语化词汇鸿沟（蜡堵/冰堵/阀操作）",
+      "gold": 4,
+      "core": 2,
+      "points": 6,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.333,
+          "point_hit": 4,
+          "latency": 12.59
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.2,
+          "point_hit": 5,
+          "latency": 22.75
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 4,
+          "latency": 15.67
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 1,
+          "gold_hit": 2,
+          "real_precision": 0.4,
+          "point_hit": 2,
+          "latency": 10.86
+        },
+        "all_on(全开增强)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.2,
+          "point_hit": 5,
+          "latency": 19.1
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "name": "规范+公式混合（湍流区参数影响与允许偏差）",
+      "gold": 4,
+      "core": 2,
+      "points": 6,
+      "modes": {
+        "baseline(生产默认)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 3,
+          "latency": 20.82
+        },
+        "decompose_only(单开问题分解)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 0.6,
+          "point_hit": 5,
+          "latency": 29.6
+        },
+        "multi_only(单开多路查询)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 3,
+          "latency": 25.95
+        },
+        "recommended(模型推荐)": {
+          "core_hit": 1,
+          "gold_hit": 1,
+          "real_precision": 0.25,
+          "point_hit": 3,
+          "latency": 19.74
+        },
+        "all_on(全开增强)": {
+          "core_hit": 1,
+          "gold_hit": 3,
+          "real_precision": 0.6,
+          "point_hit": 5,
+          "latency": 25.36
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline(生产默认)": {
+      "core_rate": 0.583,
+      "gold_recall": 0.403,
+      "real_precision": 0.444,
+      "point_coverage": 0.726,
+      "avg_latency": 21.38
+    },
+    "decompose_only(单开问题分解)": {
+      "core_rate": 0.75,
+      "gold_recall": 0.569,
+      "real_precision": 0.433,
+      "point_coverage": 0.806,
+      "avg_latency": 26.63
+    },
+    "multi_only(单开多路查询)": {
+      "core_rate": 0.667,
+      "gold_recall": 0.444,
+      "real_precision": 0.486,
+      "point_coverage": 0.81,
+      "avg_latency": 26.67
+    },
+    "recommended(模型推荐)": {
+      "core_rate": 0.583,
+      "gold_recall": 0.444,
+      "real_precision": 0.456,
+      "point_coverage": 0.671,
+      "avg_latency": 21.6
+    },
+    "all_on(全开增强)": {
+      "core_rate": 0.667,
+      "gold_recall": 0.611,
+      "real_precision": 0.467,
+      "point_coverage": 0.806,
+      "avg_latency": 28.4
+    }
+  }
+}

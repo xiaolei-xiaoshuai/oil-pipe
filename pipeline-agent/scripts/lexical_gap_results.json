@@ -1,0 +1,221 @@
+[
+  {
+    "id": "GAP-1",
+    "query": "泵咋一直漏油啊，那个圈烧得发亮是咋回事，赶紧给我个处理办法",
+    "gold_docs": [
+      "2b37f768c840"
+    ],
+    "configs": {
+      "baseline": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "2b37f768c840",
+          "3dbf2173b74a",
+          "465e9dd71e50"
+        ],
+        "latency": 9.82
+      },
+      "multi_query": {
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "2b37f768c840",
+          "3dbf2173b74a",
+          "93a4535a292e"
+        ],
+        "latency": 16.9
+      },
+      "hyde": {
+        "recall": 1.0,
+        "precision": 0.25,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "2b37f768c840",
+          "3dbf2173b74a",
+          "465e9dd71e50",
+          "93a4535a292e"
+        ],
+        "latency": 16.69
+      }
+    }
+  },
+  {
+    "id": "GAP-2",
+    "query": "最近泵站出来的压力老是往下掉，但流量没变，咋回事啊，怎么弄",
+    "gold_docs": [
+      "1c5ae7d0a475"
+    ],
+    "configs": {
+      "baseline": {
+        "recall": 1.0,
+        "precision": 0.25,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "1c5ae7d0a475",
+          "7d79437de1c1",
+          "3dbf2173b74a",
+          "465e9dd71e50"
+        ],
+        "latency": 3.79
+      },
+      "multi_query": {
+        "recall": 1.0,
+        "precision": 0.25,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "1c5ae7d0a475",
+          "7d79437de1c1",
+          "3dbf2173b74a",
+          "465e9dd71e50"
+        ],
+        "latency": 11.4
+      },
+      "hyde": {
+        "recall": 1.0,
+        "precision": 0.25,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "1c5ae7d0a475",
+          "465e9dd71e50",
+          "7d79437de1c1",
+          "3dbf2173b74a"
+        ],
+        "latency": 25.26
+      }
+    }
+  },
+  {
+    "id": "GAP-3",
+    "query": "水管里那个判断流动不流动的数咋算的，啥情况算顺滑的流，啥情况算乱糟糟的",
+    "gold_docs": [
+      "228841109a14"
+    ],
+    "configs": {
+      "baseline": {
+        "recall": 1.0,
+        "precision": 0.5,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "228841109a14",
+          "a5aec2d72c8f"
+        ],
+        "latency": 7.05
+      },
+      "multi_query": {
+        "recall": 1.0,
+        "precision": 0.5,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "228841109a14",
+          "a5aec2d72c8f"
+        ],
+        "latency": 18.66
+      },
+      "hyde": {
+        "recall": 1.0,
+        "precision": 0.5,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "228841109a14",
+          "a5aec2d72c8f"
+        ],
+        "latency": 10.56
+      }
+    }
+  },
+  {
+    "id": "GAP-4",
+    "query": "大冷天管子容易冻住或者出啥毛病，咋防咋处理啊",
+    "gold_docs": [
+      "bc8ddc028bf4",
+      "20b77ddfc180"
+    ],
+    "configs": {
+      "baseline": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "gold_rank": null,
+        "hit": false,
+        "top5": [
+          "56b057bf88c6",
+          "04430bda72fa"
+        ],
+        "latency": 8.09
+      },
+      "multi_query": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "gold_rank": null,
+        "hit": false,
+        "top5": [
+          "56b057bf88c6",
+          "04430bda72fa"
+        ],
+        "latency": 21.15
+      },
+      "hyde": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "gold_rank": null,
+        "hit": false,
+        "top5": [
+          "56b057bf88c6",
+          "04430bda72fa"
+        ],
+        "latency": 30.13
+      }
+    }
+  },
+  {
+    "id": "GAP-5",
+    "query": "泵房那几个泵咋搭配着开最省电，目标是啥，有啥讲究",
+    "gold_docs": [
+      "02b2c1119dd7"
+    ],
+    "configs": {
+      "baseline": {
+        "recall": 1.0,
+        "precision": 0.5,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "02b2c1119dd7",
+          "3dbf2173b74a"
+        ],
+        "latency": 5.88
+      },
+      "multi_query": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "02b2c1119dd7"
+        ],
+        "latency": 7.71
+      },
+      "hyde": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "gold_rank": 0,
+        "hit": true,
+        "top5": [
+          "02b2c1119dd7"
+        ],
+        "latency": 10.53
+      }
+    }
+  }
+]

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from src.paths import resolve_kb_root
 from src.rag.contextual_chunker import Chunk, create_contextual_chunker
 from src.rag.document_processor import Document
 from src.utils import logger
@@ -304,8 +305,8 @@ class DocumentGraphRegistry:
     REGISTRY_DIR_NAME = ".registry"
     FILE_NAME = "document_graph.json"
 
-    def __init__(self, root_path: str = "knowledge_base") -> None:
-        self.root_path = Path(root_path)
+    def __init__(self, root_path: Optional[str] = None) -> None:
+        self.root_path = resolve_kb_root(root_path)
         self.registry_dir = self.root_path / self.REGISTRY_DIR_NAME
         self.store_path = self.registry_dir / self.FILE_NAME
         self.extractor = RuleBasedDocumentGraphExtractor()
@@ -386,7 +387,7 @@ class DocumentGraphRegistry:
         )
 
 
-def create_document_graph_registry(root_path: str = "knowledge_base") -> DocumentGraphRegistry:
+def create_document_graph_registry(root_path: Optional[str] = None) -> DocumentGraphRegistry:
     """Factory for a document graph registry."""
 
     return DocumentGraphRegistry(root_path=root_path)

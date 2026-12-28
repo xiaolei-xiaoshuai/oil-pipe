@@ -87,7 +87,8 @@ class Reranker:
         self,
         query: str,
         results: List[RetrievalResult],
-        top_k: int = None
+        top_k: int = None,
+        enabled: Optional[bool] = None,
     ) -> List[RerankResult]:
         """
         对检索结果进行重排序
@@ -105,7 +106,7 @@ class Reranker:
 
         top_k = top_k or rag_config.retrieval["final_k"]
 
-        if not self.enabled:
+        if (self.enabled if enabled is None else enabled) is False:
             # 不使用重排序，直接按原分数返回
             return self._convert_results(results)[:top_k]
 
@@ -212,6 +213,7 @@ class DashScopeReranker:
         query: str,
         results: List[RetrievalResult],
         top_k: int = None,
+        enabled: Optional[bool] = None,
     ) -> List[RerankResult]:
         """调用 DashScope gte-rerank API 重排序。"""
         import httpx
@@ -220,7 +222,7 @@ class DashScopeReranker:
             return []
 
         top_k = top_k or rag_config.retrieval["final_k"]
-        if not self.enabled:
+        if (self.enabled if enabled is None else enabled) is False:
             return self._fallback(results, top_k)
 
         documents = [
@@ -327,7 +329,8 @@ class LLMReranker:
         self,
         query: str,
         results: List[RetrievalResult],
-        top_k: int = 5
+        top_k: int = 5,
+        enabled: Optional[bool] = None,
     ) -> List[RerankResult]:
         """使用LLM重排序"""
         from langchain_core.prompts import ChatPromptTemplate
@@ -335,7 +338,7 @@ class LLMReranker:
         if not results:
             return []
 
-        if not self.enabled:
+        if (self.enabled if enabled is None else enabled) is False:
             return self._fallback(results, top_k)
 
         scored_results = []

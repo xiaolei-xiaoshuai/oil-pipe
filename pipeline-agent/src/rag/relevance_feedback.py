@@ -24,13 +24,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.paths import resolve_kb_root
 from src.utils import logger
 
 # ---------------------------------------------------------------------------
 # 反馈存储
 # ---------------------------------------------------------------------------
 
-_FEEDBACK_DIR = Path("knowledge_base") / ".feedback"
+_FEEDBACK_DIR = resolve_kb_root() / ".feedback"
 _MAX_FEEDBACK_PER_QUERY = 50
 _MAX_AGE_SECONDS = 30 * 86400  # 30 天内的反馈参与增强
 

@@ -199,7 +199,7 @@ def process_long_document(
 
     # 2) 入图 + 三层刷新（upsert_expert_relations 内部已挂 PageRank/边向量/社区刷新）
     try:
-        summary = upsert_expert_relations(expert, root_path="knowledge_base")
+        summary = upsert_expert_relations(expert, root_path=None)
     except Exception as exc:  # noqa: BLE001
         logger.error("入图失败: {}", exc)
         return {

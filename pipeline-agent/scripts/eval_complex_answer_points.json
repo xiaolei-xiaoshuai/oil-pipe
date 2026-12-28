@@ -1,0 +1,297 @@
+{
+  "cases": [
+    {
+      "id": "C1",
+      "name": "冬季复合故障（过滤器+冰堵+压力输量异常）",
+      "points_total": 6,
+      "modes": {
+        "default": {
+          "hit": 2,
+          "rate": 0.333,
+          "detail": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "latency": 21.14
+        },
+        "recommended": {
+          "hit": 2,
+          "rate": 0.333,
+          "detail": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "latency": 12.66
+        },
+        "enhanced": {
+          "hit": 5,
+          "rate": 0.833,
+          "detail": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "latency": 44.5
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "name": "机封抢修后并发异常（温升+冲洗线+叶轮磨损）",
+      "points_total": 6,
+      "modes": {
+        "default": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 17.69
+        },
+        "recommended": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 23.13
+        },
+        "enhanced": {
+          "hit": 1,
+          "rate": 0.167,
+          "detail": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "latency": 54.41
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "name": "摩阻+能耗+末站压头+雷诺数+清蜡+泵组优化",
+      "points_total": 7,
+      "modes": {
+        "default": {
+          "hit": 6,
+          "rate": 0.857,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "latency": 9.34
+        },
+        "recommended": {
+          "hit": 6,
+          "rate": 0.857,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "latency": 10.47
+        },
+        "enhanced": {
+          "hit": 6,
+          "rate": 0.857,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "latency": 50.54
+        }
+      }
+    },
+    {
+      "id": "C4",
+      "name": "年度检修报告与故障案例的预防性维护对照",
+      "points_total": 6,
+      "modes": {
+        "default": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 59.58
+        },
+        "recommended": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 57.07
+        },
+        "enhanced": {
+          "hit": 5,
+          "rate": 0.833,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "latency": 41.12
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "name": "口语化词汇鸿沟（蜡堵/冰堵/阀操作）",
+      "points_total": 6,
+      "modes": {
+        "default": {
+          "hit": 2,
+          "rate": 0.333,
+          "detail": [
+            true,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "latency": 11.66
+        },
+        "recommended": {
+          "hit": 4,
+          "rate": 0.667,
+          "detail": [
+            false,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "latency": 11.49
+        },
+        "enhanced": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 30.79
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "name": "规范+公式混合（湍流区参数影响与允许偏差）",
+      "points_total": 6,
+      "modes": {
+        "default": {
+          "hit": 6,
+          "rate": 1.0,
+          "detail": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "latency": 16.57
+        },
+        "recommended": {
+          "hit": 3,
+          "rate": 0.5,
+          "detail": [
+            false,
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "latency": 18.66
+        },
+        "enhanced": {
+          "hit": 3,
+          "rate": 0.5,
+          "detail": [
+            false,
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "latency": 44.64
+        }
+      }
+    }
+  ],
+  "summary": {
+    "default": {
+      "avg_point_coverage": 0.754,
+      "avg_latency": 22.66
+    },
+    "recommended": {
+      "avg_point_coverage": 0.726,
+      "avg_latency": 22.25
+    },
+    "enhanced": {
+      "avg_point_coverage": 0.698,
+      "avg_latency": 44.33
+    }
+  }
+}

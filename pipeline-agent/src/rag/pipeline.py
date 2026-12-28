@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
 
 from src.config import settings, rag_config
+from src.paths import resolve_kb_root
 from src.utils import logger
 from src.models.enums import RetrievalQuality, KnowledgeCategory
 from src.knowledge_graph import get_knowledge_graph_builder
@@ -20,6 +21,11 @@ from .vector_store import MilvusVectorStore, get_vector_store
 from .hybrid_retriever import HybridRetriever, RetrievalResult, get_retriever
 from .reranker import Reranker, RerankResult, get_reranker
 from .hooks import run_pre_retrieval_hooks
+from .retrieval_options import (
+    describe_options,
+    merge_pluggable,
+    normalize_options,
+)
 from .self_rag import SelfRAG, RetrievalDecision, get_self_rag, get_query_rewriter
 from .graph_rag import GraphRAGRetriever
 
@@ -345,16 +351,44 @@ class RAGPipeline:
         self._last_sparse_revision = self._read_sparse_revision(knowledge_base_path)
         return len(documents)
 
+    def _refresh_sparse_from_vector_store(self, knowledge_base_path: str = "knowledge_base") -> Optional[int]:
+        """用 Milvus 向量库已有 chunk 直接构建 BM25，保证稠密/稀疏语料逐 chunk 对齐。
+
+        向量库即干净库的权威快照；避免启动时从文件系统把早期测试文档重新
+        塞进稀疏索引，同时省去逐篇 LLM contextual chunk 重建（秒级完成）。
+        向量库为空或异常时返回 None，调用方回退文件系统重建。
+        """
+        try:
+            from .vector_store import get_vector_store
+
+            chunks = get_vector_store().list_chunks()
+            if not chunks:
+                return None
+            self.retriever.build_sparse_index(chunks)
+            self._last_sparse_revision = self._read_sparse_revision(knowledge_base_path)
+            logger.info(
+                f"BM25 稀疏索引已与向量库对齐: {len(chunks)} 分块"
+                f"（{len({c.get('doc_id') for c in chunks})} 篇文档，免 LLM 重建）"
+            )
+            return len(chunks)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"从向量库对齐 BM25 失败，回退文件重建: {exc}")
+            return None
+
     def ensure_retriever_ready(self, knowledge_base_path: str = "knowledge_base") -> int:
         """
         Ensure sparse retrieval is ready for an existing knowledge base.
 
         This is used during service startup when the vector collection already
         exists but the in-memory BM25 index has not been rebuilt yet.
+        优先从向量库 chunk 对齐构建（快且与稠密检索同语料），否则回退文件重建。
         """
         if getattr(self.retriever, "_sparse_corpus_built", False):
             self._last_sparse_revision = self._read_sparse_revision(knowledge_base_path)
             return len(getattr(self.retriever, "_index_to_chunk", {}))
+        aligned = self._refresh_sparse_from_vector_store(knowledge_base_path)
+        if aligned is not None:
+            return aligned
         return self.refresh_sparse_index(knowledge_base_path)
 
     def sync_sparse_index_if_needed(self, knowledge_base_path: str = "knowledge_base") -> int:
@@ -364,6 +398,11 @@ class RAGPipeline:
         sparse_ready = bool(getattr(self.retriever, "_sparse_corpus_built", False))
         if sparse_ready and current_revision and current_revision == self._last_sparse_revision:
             return len(getattr(self.retriever, "_index_to_chunk", {}))
+        # 稀疏索引未就绪时先走向量库对齐（热路径已就绪时不额外查 Milvus）
+        if not sparse_ready:
+            aligned = self._refresh_sparse_from_vector_store(knowledge_base_path)
+            if aligned is not None:
+                return aligned
         return self.refresh_sparse_index(knowledge_base_path)
 
     def retrieve(
@@ -373,6 +412,7 @@ class RAGPipeline:
         category_filter: Optional[str] = None,
         skip_self_rag: bool = False,
         feedback: bool = False,
+        retrieval_options: Optional[Dict[str, Any]] = None,
     ) -> RAGResponse:
         """
         执行RAG检索
@@ -382,10 +422,13 @@ class RAGPipeline:
             top_k: 返回数量
             category_filter: 分类过滤
             skip_self_rag: 是否跳过Self-RAG决策
+            retrieval_options: 单次查询级检索优化勾选项（6 项白名单）。
+                None / 空 dict 时走原路径，行为与改造前逐字节一致。
 
         Returns:
             RAG响应
         """
+        options = normalize_options(retrieval_options)
         top_k = top_k or rag_config.retrieval["final_k"]
         self.sync_sparse_index_if_needed()
 
@@ -414,7 +457,7 @@ class RAGPipeline:
         # 由 config.RAG_MULTI_QUERY / RAG_HYDE / RAG_QUESTION_REFINE 等开关控制，
         # 关闭时 run_pre_retrieval_hooks 是 no-op（返回原查询串），行为与现状逐字节一致。
         # hook 内部异常自动降级，不阻断主链路。
-        pluggable = rag_config.pluggable
+        pluggable = merge_pluggable(options, base=self._pluggable_features())
         if any([
             pluggable["multi_query"],
             pluggable["decompose"],
@@ -430,6 +473,10 @@ class RAGPipeline:
             )
 
         route_plan = self.self_rag.plan_routes(rewritten_query, decision)
+        if options and options.get("graph") is False:
+            route_plan = [item for item in route_plan if item.get("route") != "graph"] or [
+                {"route": "hybrid", "reason": "用户关闭图 RAG，走混合检索"}
+            ]
         route_trace: List[RouteStepTrace] = []
         rerank_results: List[RerankResult] = []
         graph_results: List[Dict[str, Any]] = []
@@ -448,6 +495,7 @@ class RAGPipeline:
                     query=rewritten_query,
                     top_k=top_k,
                     category_filter=category_filter,
+                    options=options,
                 )
                 rerank_results = reranked or rerank_results
                 step_result_count = len(reranked)
@@ -521,6 +569,7 @@ class RAGPipeline:
                     "decision_reason": decision_reason,
                     "agentic_trace": [self._serialize_route_trace(item) for item in route_trace],
                     "planned_routes": route_plan,
+                    **({"retrieval_options": describe_options(options)} if options else {}),
                 }
             )
 
@@ -566,6 +615,7 @@ class RAGPipeline:
                     "applied": fb_applied,
                     "feedback_meta": fb_meta,
                 },
+                **({"retrieval_options": describe_options(options)} if options else {}),
             }
         )
 
@@ -691,13 +741,33 @@ class RAGPipeline:
         query: str,
         top_k: int,
         category_filter: Optional[str],
+        options: Optional[Dict[str, bool]] = None,
     ) -> tuple[List[RetrievalResult], List[RerankResult]]:
         """混合检索单路。P0-③ 开关关闭时逐字节等价于改造前的实现。
 
         当 multi_query / decompose 开关命中时，走多路查询（B1 扩召回）+ 问题
         分解（B2 拆子问题）编排；任一 LLM 环节失败/超时自动降级回单查询路径。
+        options 为单次查询级覆盖，不修改任何全局单例。
         """
-        pluggable = self._pluggable_features()
+        pluggable = merge_pluggable(options, base=self._pluggable_features())
+        # 仅在用户显式覆盖 rerank 时传 enabled，未覆盖时保持原调用签名（兼容既有测试桩）
+        rerank_kwargs = {"enabled": options["rerank"]} if options and "rerank" in options else {}
+
+        # B2 分路精排：复杂问题按子问题各查一路、各用本路问题重排、轮转配额融合，
+        # 保证每个子问题的核心文档都有席位，不被主查询主题独吞。
+        if pluggable.get("decompose"):
+            lanes = self._decompose_lanes(query)
+            if len(lanes) >= 2:
+                try:
+                    return self._run_decomposed_route(
+                        query=query,
+                        top_k=top_k,
+                        category_filter=category_filter,
+                        lanes=lanes,
+                        rerank_kwargs=rerank_kwargs,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning(f"问题分解分路精排失败，降级原多路/单路: {exc}")
 
         if pluggable.get("multi_query") or pluggable.get("decompose") or pluggable.get("hyde"):
             try:
@@ -714,6 +784,7 @@ class RAGPipeline:
                         query=query,
                         results=candidate_pool,
                         top_k=rerank_top_k,
+                        **rerank_kwargs,
                     )
                     reranked = self._dedupe_rerank_results(reranked)[:top_k]
                     return candidate_pool, reranked
@@ -734,13 +805,86 @@ class RAGPipeline:
             query=query,
             results=retrieval_results,
             top_k=rerank_top_k,
+            **rerank_kwargs,
         )
         reranked = self._dedupe_rerank_results(reranked)[:top_k]
         return retrieval_results, reranked
 
+    def _decompose_lanes(self, query: str) -> List[str]:
+        """B2 拆出的独立子问题列表；简单/失败返回空列表（走原路径）。"""
+        try:
+            decomposition = self.query_rewriter.decompose(query)
+            if not decomposition.get("complex"):
+                return []
+            sub_queries = [
+                str(s).strip() for s in (decomposition.get("sub_queries") or []) if str(s).strip()
+            ]
+            # 保序去重，最多 4 路防止 LLM 过度拆解拖慢延迟
+            return list(dict.fromkeys(sub_queries))[:4]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"子问题拆解失败，走原检索路径: {exc}")
+            return []
+
+    def _run_decomposed_route(
+        self,
+        *,
+        query: str,
+        top_k: int,
+        category_filter: Optional[str],
+        lanes: List[str],
+        rerank_kwargs: Dict[str, Any],
+    ) -> tuple[List[RetrievalResult], List[RerankResult]]:
+        """按子问题分路检索 + 各路用本路问题精排 + 轮转配额融合（doc_id 去重）。
+
+        与「摊平所有查询再按原长问题重排」的区别：每个子问题都是平等的一路，
+        用各自的问题打分，round-robin 先给每路第 1 名发席位，避免主查询主题独吞。
+        席位预算随子问题数自适应扩展（每路 5 块、上限 RAG_DECOMPOSE_MAX_DOCS），
+        不再把 N 个子问题的成果硬压进单路的 top_k=5。
+        """
+        per_lane = 5
+        max_docs = max(int(getattr(settings, "RAG_DECOMPOSE_MAX_DOCS", 15)), top_k)
+        budget = min(max_docs, max(top_k, len(lanes) * per_lane))
+
+        lane_ranked: List[List[RerankResult]] = []
+        all_candidates: List[RetrievalResult] = []
+        for sub_q in lanes:
+            cands = self.retriever.retrieve(
+                query=sub_q,
+                top_k=budget,
+                category_filter=category_filter,
+            )
+            all_candidates.extend(cands)
+            if not cands:
+                lane_ranked.append([])
+                continue
+            ranked = self.reranker.rerank(
+                query=sub_q,
+                results=cands,
+                top_k=budget,
+                **rerank_kwargs,
+            )
+            lane_ranked.append(self._dedupe_rerank_results(ranked)[:per_lane])
+
+        merged: List[RerankResult] = []
+        seen_docs: set[str] = set()
+        for rank in range(per_lane):
+            for lane in lane_ranked:
+                if rank >= len(lane):
+                    continue
+                item = lane[rank]
+                doc_id = str(getattr(item, "doc_id", "") or "")
+                if doc_id and doc_id in seen_docs:
+                    continue
+                if doc_id:
+                    seen_docs.add(doc_id)
+                merged.append(item)
+                if len(merged) >= budget:
+                    return all_candidates, merged
+        return all_candidates, merged
+
     @staticmethod
     def _pluggable_features() -> Dict[str, Any]:
-        """读取 P0-③ 可插拔开关（对缺失属性做防御，保证旧配置可用）。"""
+        """读取 P0-③ 可插拔开关（保持原签名，便于测试 monkeypatch）。"""
         try:
             if hasattr(rag_config, "pluggable"):
                 return rag_config.pluggable
@@ -886,38 +1030,50 @@ class RAGPipeline:
             seen.add(key)
             ordered.append(key)
 
-        per_query_candidates: List[RetrievalResult] = []
+        # 按查询路数分组保留（不展平）：每路独立参与 RRF，rank 各自从 1 计。
+        # 旧 flatten 写法把所有路拼成一张大表统一编秩，第 2 路的 rank-1 等价于
+        # 第 1 路的 rank-11+，变体候选被前面列表的长度系统性压低秩。
+        per_query_candidates: List[List[RetrievalResult]] = []
         for q in ordered:
             results = self.retriever.retrieve(
                 query=q,
                 top_k=top_k * 2,
                 category_filter=category_filter,
             )
-            per_query_candidates.extend(results)
+            per_query_candidates.append(results)
 
         return self._merge_and_rerank_candidates(per_query_candidates, top_k * 2)
 
-    @staticmethod
+    _RRF_K = 60
+    # 变体查询（B1 扩召回 / B2 子问题 / HyDE 假想答案）的秩融合降权系数：
+    # 主查询全权重 1.0，变体 0.5 —— 保留变体带来的新召回（recall 增益），
+    # 同时防止离题变体把自己的高秩候选顶到与主查询同权。
+    _VARIANT_RRF_WEIGHT = 0.5
+
+    @classmethod
     def _merge_and_rerank_candidates(
-        results: List[RetrievalResult],
+        cls,
+        per_query_results: List[List[RetrievalResult]],
         top_k: int,
     ) -> List[RetrievalResult]:
-        """多路检索结果去重合并（RRF 风格的秩融合 + 去重）。
+        """多路检索结果对称 RRF 秩融合 + 去重（每路 rank 独立从 1 计）。
 
         复用 hybrid_retriever 的 RRF 思路（k=60）：对同一 chunk 在多路中出现的，
         累加 1/(k+rank) 的秩分；每个 chunk 保留最高分的那份结果，按秩分降序返回。
-        不复制一套融合逻辑。
+        - 第 0 路视为主查询（权重 1.0），其余路为变体查询（权重 0.5）；
+        - 融合分相同按原始得分降序，截断 top_k。不复制一套融合逻辑。
         """
-        k = 60
         fused_score: Dict[str, float] = {}
         best: Dict[str, RetrievalResult] = {}
 
-        for rank, item in enumerate(results, 1):
-            key = RAGPipeline._result_identity_key(item)
-            fused_score[key] = fused_score.get(key, 0.0) + 1.0 / (k + rank)
-            prev = best.get(key)
-            if prev is None or item.score > prev.score:
-                best[key] = item
+        for list_idx, results in enumerate(per_query_results):
+            weight = 1.0 if list_idx == 0 else cls._VARIANT_RRF_WEIGHT
+            for rank, item in enumerate(results, 1):
+                key = RAGPipeline._result_identity_key(item)
+                fused_score[key] = fused_score.get(key, 0.0) + weight / (cls._RRF_K + rank)
+                prev = best.get(key)
+                if prev is None or item.score > prev.score:
+                    best[key] = item
 
         merged = [best[key] for key in fused_score]
         merged.sort(key=lambda r: (-fused_score[RAGPipeline._result_identity_key(r)], -r.score))
@@ -1095,10 +1251,14 @@ class RAGPipeline:
         """构建来源引用"""
         sources = []
         seen_sources = set()
+        diversify = getattr(settings, "RAG_DIVERSIFY_BY_DOC", True)
 
         for r in results:
-            parent_key = self._extract_parent_chunk_key(r.chunk_id) or r.chunk_id
-            source_key = (r.doc_id, parent_key)
+            if diversify:
+                source_key = r.doc_id
+            else:
+                parent_key = self._extract_parent_chunk_key(r.chunk_id) or r.chunk_id
+                source_key = (r.doc_id, parent_key)
             if source_key in seen_sources:
                 continue
             sources.append({
@@ -1239,7 +1399,7 @@ class RAGPipeline:
 
     @staticmethod
     def _read_sparse_revision(knowledge_base_path: str) -> str:
-        state_path = Path(knowledge_base_path) / ".registry" / "sparse_state.json"
+        state_path = resolve_kb_root(knowledge_base_path) / ".registry" / "sparse_state.json"
         if not state_path.exists():
             return ""
         try:

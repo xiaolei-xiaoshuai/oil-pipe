@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "context_recall": {
+      "avg": 0.587,
+      "grade": "中"
+    },
+    "context_precision": {
+      "avg": 0.431,
+      "grade": "中"
+    },
+    "faithfulness": {
+      "avg": 0.875,
+      "grade": "中"
+    },
+    "answer_relevancy": {
+      "avg": 0.726,
+      "grade": "中"
+    }
+  },
+  "single_14": {},
+  "complex_6": {
+    "context_recall": 0.587,
+    "context_precision": 0.431,
+    "faithfulness": 0.875,
+    "answer_relevancy": 0.726
+  },
+  "cases": [
+    {
+      "id": "C1",
+      "query": "冬季输油时入口过滤器压差持续升高到0.12MPa，出站压力异常上升、输量明显下降，同时怀疑发生水合物冰堵；请按优先级说明",
+      "context_recall": 1.0,
+      "context_precision": 0.635,
+      "context_precision_plain": 0.6,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.719,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 80.65
+    },
+    {
+      "id": "C2",
+      "query": "某泵站机械密封泄漏抢修后运行30分钟温升超过60℃，同时发现冲洗线过滤器堵塞、叶轮磨损导致同转速扬程下降；请分析三者之间",
+      "context_recall": 0.5,
+      "context_precision": 0.255,
+      "context_precision_plain": 0.4,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.793,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 104.98
+    },
+    {
+      "id": "C3",
+      "query": "管道摩阻损失超过基准10%、单位输量能耗超基准15%、末站进站压头同时偏低时，如何结合雷诺数流态判断、热油清蜡计划与8种",
+      "context_recall": 0.857,
+      "context_precision": 0.657,
+      "context_precision_plain": 0.4,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.705,
+      "claims": 4,
+      "chunks": 5,
+      "points": 7,
+      "latency": 93.69
+    },
+    {
+      "id": "C4",
+      "query": "对比年度检修报告、2025年度检修运行分析报告与G-E1机封泄漏、G-E4出口压力下降根因处置，哪些检修项目能够预防机械",
+      "context_recall": 0.833,
+      "context_precision": 0.562,
+      "context_precision_plain": 0.8,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.783,
+      "claims": 4,
+      "chunks": 5,
+      "points": 6,
+      "latency": 118.67
+    },
+    {
+      "id": "C5",
+      "query": "天冷了管子堵了、泵也打不上压力，到底该先关哪个阀、怎么判断是结蜡还是结冰？要是弄错了会有什么危险？",
+      "context_recall": 0.0,
+      "context_precision": 0.0,
+      "context_precision_plain": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.61,
+      "claims": 4,
+      "chunks": 1,
+      "points": 6,
+      "latency": 56.09
+    },
+    {
+      "id": "C6",
+      "query": "在完全湍流区，管径、输量和原油黏度变化分别怎样影响沿程摩阻和泵站所需扬程？相关工程标准对泵站出口压力偏差和运行参数波动的",
+      "context_recall": 0.333,
+      "context_precision": 0.48,
+      "context_precision_plain": 0.25,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.747,
+      "claims": 4,
+      "chunks": 4,
+      "points": 6,
+      "latency": 64.02
+    }
+  ]
+}

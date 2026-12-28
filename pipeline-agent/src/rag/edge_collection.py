@@ -13,6 +13,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 from src.config import settings
+from src.rag.milvus_text import utf8_truncate
 from src.utils import logger
 
 
@@ -140,13 +141,15 @@ class EdgeVectorStore:
         # 仅向量化成功的才进 collection（无向量的边只落盘文本，不写 Milvus）
         valid_pairs = [(rec, v) for rec, v in pairs if v]
         data = [
-            [str(rec.get("edge_key", ""))[:128] for rec, _v in valid_pairs],
-            [str(rec.get("description", ""))[:4096] for rec, _v in valid_pairs],
-            [str(rec.get("edge_type", ""))[:32] for rec, _v in valid_pairs],
-            [str(rec.get("source", ""))[:128] for rec, _v in valid_pairs],
-            [str(rec.get("target", ""))[:128] for rec, _v in valid_pairs],
+            # Milvus VARCHAR max_length 按字节计，中文 3 字节/字 → 必须按字节安全截断，
+            # 否则超限导致整批 insert 失败（utf8_truncate 不切断多字节字符）
+            [utf8_truncate(rec.get("edge_key", ""), 128) for rec, _v in valid_pairs],
+            [utf8_truncate(rec.get("description", ""), 4096) for rec, _v in valid_pairs],
+            [utf8_truncate(rec.get("edge_type", ""), 32) for rec, _v in valid_pairs],
+            [utf8_truncate(rec.get("source", ""), 128) for rec, _v in valid_pairs],
+            [utf8_truncate(rec.get("target", ""), 128) for rec, _v in valid_pairs],
             [
-                json.dumps(rec.get("doc_ids", []), ensure_ascii=False)[:4096]
+                utf8_truncate(json.dumps(rec.get("doc_ids", []), ensure_ascii=False), 4096)
                 for rec, _v in valid_pairs
             ],
             [[float(x) for x in v] for _rec, v in valid_pairs],

@@ -64,13 +64,14 @@ class HybridEmbeddings:
         """
         self.backend = settings.EMBEDDING_BACKEND  # "api" | "local"
         if self.backend == "local":
-            # 本地小模型：模型名跟随本地模型；维度由本地模型实际维度决定（默认
-            # 多语言 MiniLM = 384），不受 api 用的 EMBEDDING_DIMENSION(1024) 影响
+            # 本地小模型：模型名跟随本地模型；维度以模型真实输出为准（首次读取
+            # .dimension 时从模型推断，如 bge-small-zh-v1.5=512），显式传入 dimension
+            # 时以其为准，不受 api 用的 EMBEDDING_DIMENSION(1024) 影响
             self.model = model or settings.EMBEDDING_LOCAL_MODEL
-            self.dimension = dimension or 384
+            self._dimension = int(dimension) if dimension else None
         else:
             self.model = model or settings.EMBEDDING_MODEL
-            self.dimension = dimension or settings.EMBEDDING_DIMENSION
+            self._dimension = int(dimension or settings.EMBEDDING_DIMENSION)
         self.use_sparse = use_sparse
         self.max_batch_size = 10
 
@@ -81,6 +82,35 @@ class HybridEmbeddings:
         self._bm25 = None
         self._corpus = []
         self._tokenized_corpus = []
+
+    @property
+    def dimension(self) -> int:
+        """向量维度。
+
+        local 后端：未显式指定时从真实模型推断（首次读取触发模型加载），
+        不再硬编码 384 —— bge-small-zh-v1.5 实际 512 维，硬编码会让 Milvus
+        collection schema 维度与真实向量不符（整批插入失败）。
+        api 后端：__init__ 时即取 EMBEDDING_DIMENSION。
+        """
+        if self._dimension is None:
+            self._dimension = self._infer_local_dimension()
+        return self._dimension
+
+    @dimension.setter
+    def dimension(self, value: int):
+        # 保持可外部赋值：eval 索引脚本按既有 collection schema 维度覆写
+        self._dimension = int(value)
+
+    def _infer_local_dimension(self) -> int:
+        """读取已加载本地模型的真实向量维度；失败回退旧默认 384 并告警。"""
+        try:
+            de = self.dense_embeddings  # 触发模型加载
+            dim = int(de._model.get_sentence_embedding_dimension())
+            logger.info(f"本地 embedding 维度推断: {self.model} → {dim}")
+            return dim
+        except Exception as e:
+            logger.warning(f"本地 embedding 维度推断失败，回退默认 384: {e}")
+            return 384
 
     @property
     def dense_embeddings(self):

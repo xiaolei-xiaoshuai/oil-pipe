@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.config import get_settings
+from src.paths import resolve_kb_root
 from src.knowledge_graph import create_document_graph_registry, get_knowledge_graph_builder
 from src.models import (
     KnowledgeDocumentMetadata,
@@ -34,8 +35,8 @@ class KnowledgeBaseRegistry:
     REGISTRY_FILE_NAME = "documents.json"
     SPARSE_STATE_FILE_NAME = "sparse_state.json"
 
-    def __init__(self, root_path: str = "knowledge_base") -> None:
-        self.root_path = Path(root_path)
+    def __init__(self, root_path: Optional[str] = None) -> None:
+        self.root_path = resolve_kb_root(root_path)
         self.registry_dir = self.root_path / self.REGISTRY_DIR_NAME
         self.registry_path = self.registry_dir / self.REGISTRY_FILE_NAME
         self._sparse_refresh_lock = threading.Lock()

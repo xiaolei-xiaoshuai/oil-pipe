@@ -31,6 +31,7 @@ from src.config import get_rag_config
 from src.knowledge_graph.schema import EdgeType, NodeType
 from src.llm import LLMClientError, get_llm_client
 from src.models.enums import KnowledgeCategory
+from src.paths import resolve_kb_root
 from src.utils import logger
 
 # HITL 类型/Manager：延迟导入，避免 src.workflows.__init__ 循环导入链
@@ -973,7 +974,7 @@ def _resolve_file_path(doc_id: str) -> Optional[Path]:
     return None
 
 
-def read_hitl_history(doc_id: str, root_path: str = "knowledge_base") -> dict[str, Any]:
+def read_hitl_history(doc_id: str, root_path: Optional[str] = None) -> dict[str, Any]:
     """读取文档的 HITL 复杂抽取历史选择记录。
 
     优先读 sidecar 元数据（.meta.json）的 hitl_extract_history 字段；
@@ -986,7 +987,7 @@ def read_hitl_history(doc_id: str, root_path: str = "knowledge_base") -> dict[st
         if payload:
             return dict(payload.get(HITL_HISTORY_KEY) or {})
 
-    fallback = Path(root_path) / doc_id / "hitl_history.json"
+    fallback = resolve_kb_root(root_path) / doc_id / "hitl_history.json"
     if fallback.exists():
         try:
             data = json.loads(fallback.read_text(encoding="utf-8"))
@@ -997,7 +998,7 @@ def read_hitl_history(doc_id: str, root_path: str = "knowledge_base") -> dict[st
 
 
 def record_hitl_history(
-    doc_id: str, category: str, decision: str, root_path: str = "knowledge_base"
+    doc_id: str, category: str, decision: str, root_path: Optional[str] = None
 ) -> None:
     """记录用户对"同类复杂抽取"的决策，供后续自动复用。
 
@@ -1016,7 +1017,7 @@ def record_hitl_history(
         registry._write_sidecar_payload(file_path, payload)  # noqa: SLF001
         return
 
-    fallback_dir = Path(root_path) / doc_id
+    fallback_dir = resolve_kb_root(root_path) / doc_id
     fallback_dir.mkdir(parents=True, exist_ok=True)
     fallback = fallback_dir / "hitl_history.json"
     existing = {}
@@ -1031,7 +1032,7 @@ def record_hitl_history(
     fallback.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def should_auto_extract(doc_id: str, category: str, root_path: str = "knowledge_base") -> bool:
+def should_auto_extract(doc_id: str, category: str, root_path: Optional[str] = None) -> bool:
     """用户之前对同类（category）选过"要做复杂抽取"→ 自动做。"""
 
     history = read_hitl_history(doc_id, root_path=root_path)
@@ -1099,7 +1100,7 @@ def distill_expert_to_document_graph(
     doc_id: str,
     *,
     expert_data: dict[str, Any],
-    root_path: str = "knowledge_base",
+    root_path: Optional[str] = None,
 ) -> dict[str, int]:
     """把归一化的专家因果/解法单元 upsert 进文档图（不新增 Node/Edge 类型）。
 
@@ -1190,7 +1191,7 @@ def distill_expert_to_document_graph(
 
 
 def upsert_expert_relations(
-    expert_data: dict[str, Any], *, root_path: str = "knowledge_base"
+    expert_data: dict[str, Any], *, root_path: Optional[str] = None
 ) -> dict[str, int]:
     """A3 蒸馏入口：专家关系 upsert 进文档图 + 渲染文本入向量库 + 图加载器 reload。
 
@@ -1367,7 +1368,7 @@ def _render_expert_relations(expert_data: dict[str, Any]) -> str:
 
 
 def _index_expert_relations_as_text(
-    expert_data: dict[str, Any], *, root_path: str = "knowledge_base"
+    expert_data: dict[str, Any], *, root_path: Optional[str] = None
 ) -> int:
     """把专家关系渲染文本写回对应 doc 的 .md，并刷新向量（dense + sparse）。
 

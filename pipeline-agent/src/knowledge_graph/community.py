@@ -22,9 +22,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from src.paths import resolve_kb_root
 from src.utils import logger
 
-_REG_DIR = Path("knowledge_base") / ".registry"
+_REG_DIR = resolve_kb_root() / ".registry"
 _COMMUNITY_FILE = "communities.json"
 _MAX_NODES_PER_COMMUNITY = 50
 _TOP_CONCEPTS = 12

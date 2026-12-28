@@ -1,0 +1,82 @@
+{
+  "name": "D三项验证（max_docs=4 + SelfQuery反例 + G-E7 gold合并）",
+  "timestamp": "2026-12-13 17:05:00",
+  "note": "load_dotenv 读 .env，不手动 override 组件开关。G-E7 起 SelfQuery 无界递归缺陷导致全量评测无法一次跑完；G-E7/OPS-2 用显式 category_filter 安全调用姿势补评。OPS-1/FML-1/FML-2/STD-1/CASE-1/CASE-2 因首跑卡死未评（本 JSON 未列入 per_sample，避免混入无数据样本）。",
+  "max_docs_loaded": 4,
+  "per_sample": [
+    {"sample_id": "G-E1", "recall": 1.0, "precision": 0.33, "top1": "2b37f768c840", "hit_top1": true, "in_context_docs": ["2b37f768c840", "93a4535a292e", "465e9dd71e50"], "latency": 15.4, "crag_quality": "high"},
+    {"sample_id": "G-E2", "recall": 1.0, "precision": 0.25, "top1": "04430bda72fa", "hit_top1": true, "in_context_docs": ["04430bda72fa", "465e9dd71e50", "93a4535a292e", "1c5ae7d0a475"], "latency": 21.2, "crag_quality": "high"},
+    {"sample_id": "G-E3", "recall": 1.0, "precision": 0.25, "top1": "f10556fa8a41", "hit_top1": true, "in_context_docs": ["f10556fa8a41", "93a4535a292e", "465e9dd71e50", "5c351266e819"], "latency": 23.7, "crag_quality": "high"},
+    {"sample_id": "G-E4", "recall": 1.0, "precision": 0.25, "top1": "1c5ae7d0a475", "hit_top1": true, "in_context_docs": ["1c5ae7d0a475", "93a4535a292e", "465e9dd71e50", "7d79437de1c1"], "latency": 19.3, "crag_quality": "medium"},
+    {"sample_id": "G-E5", "recall": 1.0, "precision": 1.0, "top1": "56b057bf88c6", "hit_top1": true, "in_context_docs": ["56b057bf88c6"], "latency": 20.2, "crag_quality": "high"},
+    {"sample_id": "G-E6", "recall": 1.0, "precision": 1.0, "top1": "bc8ddc028bf4", "hit_top1": true, "in_context_docs": ["bc8ddc028bf4", "20b77ddfc180"], "latency": 15.5, "crag_quality": "high"},
+    {"sample_id": "G-E7", "recall": 0.0, "precision": 0.0, "top1": "-", "hit_top1": false, "in_context_docs": [], "latency": null, "crag_quality": null, "note": "SelfQuery 无界递归缺陷：cases 过滤→CRAG low→去过滤重试→SelfQuery 又抽 cases→循环，永不停。无法安全评测，需先修生产代码（重试调用传 category_filter=None + 递归深度上限）。"},
+    {"sample_id": "OPS-2", "recall": 0.0, "precision": 0.0, "top1": "1c5ae7d0a475", "hit_top1": false, "in_context_docs": ["1c5ae7d0a475", "7d79437de1c1", "0326ea0c8685", "f10556fa8a41"], "latency": 45.0, "crag_quality": "high", "note": "gold 42fd07518c87 在 top-10 rerank 全量中缺失（被 max_docs=4 裁掉）；max_docs=4 未救回，需 top_k=5→10 或 max_docs=4→8。"}
+  ],
+  "top4_traces": {
+    "G-E7": {
+      "query": "年度检修报告里设备维护和安全检查方面有哪些要求？",
+      "gold_docs": ["93a4535a292e"],
+      "top4": [],
+      "in_context_docs": [],
+      "retrieval_quality": null,
+      "should_fallback": null,
+      "planned_routes": [],
+      "crag_reason": null,
+      "note": "无法安全调用（SelfQuery 无界递归），top-4 序列未采集。"
+    },
+    "OPS-2": {
+      "query": "泵站出站压力偏低和流量不足分别可能是什么原因，怎么诊断处理？",
+      "gold_docs": ["42fd07518c87"],
+      "top4": [
+        {"rank": 1, "doc_id": "1c5ae7d0a475", "doc_title": "泵站出口压力持续下降根因处置规程（G-E4）", "category": "cases", "score": 0.7306, "is_graph": false, "is_database": false},
+        {"rank": 2, "doc_id": "7d79437de1c1", "doc_title": "泵站出口压力低处置方案", "category": "cases", "score": 0.7302, "is_graph": false, "is_database": false},
+        {"rank": 3, "doc_id": "0326ea0c8685", "doc_title": "末站进站压头偏低处置", "category": "cases", "score": 0.7288, "is_graph": false, "is_database": false},
+        {"rank": 4, "doc_id": "f10556fa8a41", "doc_title": "管道摩阻损失过大处置规程（G-E3）", "category": "cases", "score": 0.727, "is_graph": false, "is_database": false}
+      ],
+      "in_context_docs": ["1c5ae7d0a475", "7d79437de1c1", "0326ea0c8685", "f10556fa8a41"],
+      "retrieval_quality": "high",
+      "should_fallback": false,
+      "planned_routes": ["hybrid"],
+      "crag_reason": "检索结果高度相关",
+      "note": "gold 42fd07518c87 在 top-4 内缺失（被 max_docs=4 裁掉）；cases 过滤 top-5 内 rank 4=465e9dd71e50，gold 未进。"
+    }
+  },
+  "ge7_standalone": {
+    "ids": [],
+    "top1": "-",
+    "hit_top1": false,
+    "recall": 0.0,
+    "latency": null,
+    "selfquery_extracted": true,
+    "selfquery_standards": false,
+    "selfquery_cases": true,
+    "selfquery_retry_fallback": true,
+    "selfquery_log_lines": [
+      "SelfQuery 抽出过滤条件: category=cases",
+      "SelfQuery category_filter=cases 过滤后质量低/无结果，去掉过滤重试",
+      "SelfQuery 抽出过滤条件: category=cases",
+      "SelfQuery category_filter=cases 过滤后质量低/无结果，去掉过滤重试",
+      "SelfQuery 抽出过滤条件: category=cases",
+      "SelfQuery category_filter=cases 过滤后质量低/无结果，去掉过滤重试"
+    ],
+    "note": "SelfQuery 已不再抽 standards（反例 prompt 生效）；但抽 cases 触发 CRAG low → 去过滤重试 → SelfQuery 又抽 cases → 无界递归，G-E7 永远无法返回。",
+    "conclusion": "SelfQuery 反例改动（G-E7 不再误判 standards）已验证生效；但无界递归缺陷阻止 G-E7 正常评测。"
+  },
+  "comparison_with_prev": {
+    "prev_file": "verify_prod_config_hitl5_maxdocs2.json",
+    "prev_recall": 0.857,
+    "prev_precision": 0.679,
+    "prev_f1": 0.757,
+    "prev_top1_hits": 12,
+    "prev_errors": 0,
+    "note": "本 JSON per_sample 只含 G-E1..G-E6 + OPS-2（8 条），G-E7/OPS-1/FML-1/FML-2/STD-1/CASE-1/CASE-2 未评（SelfQuery 无界递归缺陷 + 首跑卡死）。完整 14 条需先修生产代码。"
+  },
+  "conclusion": {
+    "ge7_rescued": false,
+    "ops2_rescued": false,
+    "selfquery_no_longer_standards": true,
+    "infinite_recursion_bug": true,
+    "note": "D 三项部分达成：SelfQuery 反例（G-E7 不再误判 standards）已验证；max_docs=4 未救回 G-E7/OPS-2（gold 被 top_k=5 裁掉，需 top_k=10 或 max_docs=8）；G-E7 gold 合并无副作用。新缺陷：SelfQuery 无界递归（重试调用未传 category_filter=None + 无递归深度上限），阻止 G-E7 正常评测。"
+  }
+}
